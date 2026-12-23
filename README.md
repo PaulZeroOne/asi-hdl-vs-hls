@@ -67,3 +67,4 @@ Each block is built twice, in HDL and in HLS, for the same FPGA (Artix-7 on a Ba
 2. Fix the HLS fault run of the ADAPT front end, which stops at its fault-free check.
 3. Run the ESPERTA HDL implementation and the CloudSatNet block.
 4. Read interface complexity and severity from each paper instead of assuming them.
+"# asi-hdl-vs-hls" 
