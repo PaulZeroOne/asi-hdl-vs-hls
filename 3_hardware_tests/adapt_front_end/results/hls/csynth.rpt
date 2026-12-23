@@ -1,0 +1,201 @@
+
+
+================================================================
+== Vitis HLS Report for 'afe'
+================================================================
+* Date:           Mon Dec 21 23:39:01 2026
+
+* Version:        2026.1 (Build 6493734 on Jun 16 2026)
+* Project:        afe_hls_prj
+* Solution:       sol1 (Vivado IP Flow Target)
+* Product family: artix7
+* Target device:  xc7a35t-cpg236-1
+
+
+================================================================
+== Performance Estimates
+================================================================
++ Timing: 
+    * Summary: 
+    +--------+----------+----------+------------+
+    |  Clock |  Target  | Estimated| Uncertainty|
+    +--------+----------+----------+------------+
+    |ap_clk  |  10.00 ns|  6.514 ns|     2.70 ns|
+    +--------+----------+----------+------------+
+
++ Latency: 
+    * Summary: 
+    +---------+---------+----------+----------+-----+-----+----------+
+    |  Latency (cycles) |  Latency (absolute) |  Interval | Pipeline |
+    |   min   |   max   |    min   |    max   | min | max |   Type   |
+    +---------+---------+----------+----------+-----+-----+----------+
+    |      278|      278|  2.780 us|  2.780 us|  277|  277|  dataflow|
+    +---------+---------+----------+----------+-----+-----+----------+
+
+    + Detail: 
+        * Instance: 
+        +------------------+---------------+---------+---------+-----------+-----------+-----+-----+-----------------------------------------+
+        |                  |               |  Latency (cycles) |   Latency (absolute)  |  Interval |                 Pipeline                |
+        |     Instance     |     Module    |   min   |   max   |    min    |    max    | min | max |                   Type                  |
+        +------------------+---------------+---------+---------+-----------+-----------+-----+-----+-----------------------------------------+
+        |read_packet_U0    |read_packet    |      259|      259|   2.590 us|   2.590 us|  259|  259|                                       no|
+        |ped_stage_U0      |ped_stage      |      260|      260|   2.600 us|   2.600 us|  260|  260|                                       no|
+        |int_stage_U0      |int_stage      |      276|      276|   2.760 us|   2.760 us|  276|  276|                                       no|
+        |zero_suppress_U0  |zero_suppress  |        7|        7|  70.000 ns|  70.000 ns|    4|    4|  loop auto-rewind stp (delay=0 cycle(s))|
+        +------------------+---------------+---------+---------+-----------+-----------+-----+-----+-----------------------------------------+
+
+        * Loop: 
+        N/A
+
+
+
+================================================================
+== Utilization Estimates
+================================================================
+* Summary: 
++-----------------+---------+----+-------+-------+-----+
+|       Name      | BRAM_18K| DSP|   FF  |  LUT  | URAM|
++-----------------+---------+----+-------+-------+-----+
+|DSP              |        -|   -|      -|      -|    -|
+|Expression       |        -|   -|      0|     20|    -|
+|FIFO             |       73|   -|    762|    420|    -|
+|Instance         |       29|   -|   4017|   5307|    0|
+|Memory           |        -|   -|      -|      -|    -|
+|Multiplexer      |        -|   -|      0|     36|    -|
+|Register         |        -|   -|      4|      -|    -|
++-----------------+---------+----+-------+-------+-----+
+|Total            |      102|   0|   4783|   5783|    0|
++-----------------+---------+----+-------+-------+-----+
+|Available        |      100|  90|  41600|  20800|    0|
++-----------------+---------+----+-------+-------+-----+
+|Utilization (%)  |      102|   0|     11|     27|    0|
++-----------------+---------+----+-------+-------+-----+
+
++ Detail: 
+    * Instance: 
+    +------------------+---------------+---------+----+------+------+-----+
+    |     Instance     |     Module    | BRAM_18K| DSP|  FF  |  LUT | URAM|
+    +------------------+---------------+---------+----+------+------+-----+
+    |int_stage_U0      |int_stage      |       29|   0|  3191|  3395|    0|
+    |ped_stage_U0      |ped_stage      |        0|   0|   291|   532|    0|
+    |read_packet_U0    |read_packet    |        0|   0|    15|   169|    0|
+    |zero_suppress_U0  |zero_suppress  |        0|   0|   520|  1211|    0|
+    +------------------+---------------+---------+----+------+------+-----+
+    |Total             |               |       29|   0|  4017|  5307|    0|
+    +------------------+---------------+---------+----+------+------+-----+
+
+    * DSP: 
+    N/A
+
+    * Memory: 
+    N/A
+
+    * FIFO: 
+    +-------------------+---------+-----+----+-----+------+-----+---------+
+    |        Name       | BRAM_18K|  FF | LUT| URAM| Depth| Bits| Size:D*B|
+    +-------------------+---------+-----+----+-----+------+-----+---------+
+    |bank_s_U           |        0|   99|  68|    0|     2|    8|       16|
+    |base_s_U           |        0|   99|  68|    0|     2|   16|       32|
+    |integrals_U        |       29|  147|  62|    0|     4|  512|     2048|
+    |packet_samples_U   |       15|  159|  77|    0|   256|  256|    65536|
+    |ped_sub_results_U  |       29|  159|  77|    0|   256|  512|   131072|
+    |ssn_s_U            |        0|   99|  68|    0|     2|    8|       16|
+    +-------------------+---------+-----+----+-----+------+-----+---------+
+    |Total              |       73|  762| 420|    0|   522| 1312|   198720|
+    +-------------------+---------+-----+----+-----+------+-----+---------+
+
+    * Expression: 
+    +-----------------------------------+----------+----+---+----+------------+------------+
+    |           Variable Name           | Operation| DSP| FF| LUT| Bitwidth P0| Bitwidth P1|
+    +-----------------------------------+----------+----+---+----+------------+------------+
+    |ap_idle                            |       and|   0|  0|   2|           1|           1|
+    |ap_sync_ready                      |       and|   0|  0|   2|           1|           1|
+    |int_stage_U0_ap_start              |       and|   0|  0|   2|           1|           1|
+    |ped_stage_U0_ap_start              |       and|   0|  0|   2|           1|           1|
+    |read_packet_U0_ap_start            |       and|   0|  0|   2|           1|           1|
+    |zero_suppress_U0_ap_start          |       and|   0|  0|   2|           1|           1|
+    |ap_sync_int_stage_U0_ap_ready      |        or|   0|  0|   2|           1|           1|
+    |ap_sync_ped_stage_U0_ap_ready      |        or|   0|  0|   2|           1|           1|
+    |ap_sync_read_packet_U0_ap_ready    |        or|   0|  0|   2|           1|           1|
+    |ap_sync_zero_suppress_U0_ap_ready  |        or|   0|  0|   2|           1|           1|
+    +-----------------------------------+----------+----+---+----+------------+------------+
+    |Total                              |          |   0|  0|  20|          10|          10|
+    +-----------------------------------+----------+----+---+----+------------+------------+
+
+    * Multiplexer: 
+    +---------------------------------------+----+-----------+-----+-----------+
+    |                  Name                 | LUT| Input Size| Bits| Total Bits|
+    +---------------------------------------+----+-----------+-----+-----------+
+    |ap_sync_reg_int_stage_U0_ap_ready      |   9|          2|    1|          2|
+    |ap_sync_reg_ped_stage_U0_ap_ready      |   9|          2|    1|          2|
+    |ap_sync_reg_read_packet_U0_ap_ready    |   9|          2|    1|          2|
+    |ap_sync_reg_zero_suppress_U0_ap_ready  |   9|          2|    1|          2|
+    +---------------------------------------+----+-----------+-----+-----------+
+    |Total                                  |  36|          8|    4|          8|
+    +---------------------------------------+----+-----------+-----+-----------+
+
+    * Register: 
+    +---------------------------------------+---+----+-----+-----------+
+    |                  Name                 | FF| LUT| Bits| Const Bits|
+    +---------------------------------------+---+----+-----+-----------+
+    |ap_sync_reg_int_stage_U0_ap_ready      |  1|   0|    1|          0|
+    |ap_sync_reg_ped_stage_U0_ap_ready      |  1|   0|    1|          0|
+    |ap_sync_reg_read_packet_U0_ap_ready    |  1|   0|    1|          0|
+    |ap_sync_reg_zero_suppress_U0_ap_ready  |  1|   0|    1|          0|
+    +---------------------------------------+---+----+-----+-----------+
+    |Total                                  |  4|   0|    4|          0|
+    +---------------------------------------+---+----+-----+-----------+
+
+
+
+================================================================
+== Interface
+================================================================
+* Summary: 
++--------------------------+-----+-----+------------+-----------------+--------------+
+|         RTL Ports        | Dir | Bits|  Protocol  |  Source Object  |    C Type    |
++--------------------------+-----+-----+------------+-----------------+--------------+
+|pkt_in_TDATA              |   in|  256|        axis|           pkt_in|       pointer|
+|pkt_in_TVALID             |   in|    1|        axis|           pkt_in|       pointer|
+|pkt_in_TREADY             |  out|    1|        axis|           pkt_in|       pointer|
+|peds_address0             |  out|    9|   ap_memory|             peds|         array|
+|peds_ce0                  |  out|    1|   ap_memory|             peds|         array|
+|peds_d0                   |  out|  256|   ap_memory|             peds|         array|
+|peds_q0                   |   in|  256|   ap_memory|             peds|         array|
+|peds_we0                  |  out|    1|   ap_memory|             peds|         array|
+|peds_address1             |  out|    9|   ap_memory|             peds|         array|
+|peds_ce1                  |  out|    1|   ap_memory|             peds|         array|
+|peds_d1                   |  out|  256|   ap_memory|             peds|         array|
+|peds_q1                   |   in|  256|   ap_memory|             peds|         array|
+|peds_we1                  |  out|    1|   ap_memory|             peds|         array|
+|bounds_address0           |  out|    3|   ap_memory|           bounds|         array|
+|bounds_ce0                |  out|    1|   ap_memory|           bounds|         array|
+|bounds_d0                 |  out|   16|   ap_memory|           bounds|         array|
+|bounds_q0                 |   in|   16|   ap_memory|           bounds|         array|
+|bounds_we0                |  out|    1|   ap_memory|           bounds|         array|
+|bounds_address1           |  out|    3|   ap_memory|           bounds|         array|
+|bounds_ce1                |  out|    1|   ap_memory|           bounds|         array|
+|bounds_d1                 |  out|   16|   ap_memory|           bounds|         array|
+|bounds_q1                 |   in|   16|   ap_memory|           bounds|         array|
+|bounds_we1                |  out|    1|   ap_memory|           bounds|         array|
+|zero_thresholds_address0  |  out|    2|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_ce0       |  out|    1|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_d0        |  out|   32|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_q0        |   in|   32|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_we0       |  out|    1|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_address1  |  out|    2|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_ce1       |  out|    1|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_d1        |  out|   32|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_q1        |   in|   32|   ap_memory|  zero_thresholds|         array|
+|zero_thresholds_we1       |  out|    1|   ap_memory|  zero_thresholds|         array|
+|integ_out_TDATA           |  out|  512|        axis|        integ_out|       pointer|
+|integ_out_TVALID          |  out|    1|        axis|        integ_out|       pointer|
+|integ_out_TREADY          |   in|    1|        axis|        integ_out|       pointer|
+|ap_clk                    |   in|    1|  ap_ctrl_hs|              afe|  return value|
+|ap_rst_n                  |   in|    1|  ap_ctrl_hs|              afe|  return value|
+|ap_start                  |   in|    1|  ap_ctrl_hs|              afe|  return value|
+|ap_done                   |  out|    1|  ap_ctrl_hs|              afe|  return value|
+|ap_ready                  |  out|    1|  ap_ctrl_hs|              afe|  return value|
+|ap_idle                   |  out|    1|  ap_ctrl_hs|              afe|  return value|
++--------------------------+-----+-----+------------+-----------------+--------------+
+

@@ -1,0 +1,53 @@
+block,source,set,published_flow,card_decision,decided_by,T,S,ET,LS,DR,AV,TS,IC,assumed_levels,range_check,match
+CCSDS-123 predictor (SHyLoC),Santos et al. 2019,calibration,HDL,HDL,tie-break (AV),28,0.433,3.0,3.0,3.0,1.0,3.0,3.0,ET LS TS IC,NOT robust,1
+CCSDS-121 entropy coder (SHyLoC),Santos et al. 2019,calibration,HDL,HDL,tie-break (AV),28,0.433,3.0,3.0,3.0,1.0,3.0,3.0,ET LS TS IC,NOT robust,1
+CCSDS-123.0-B-2 hybrid entropy coder,Chatziantoniou et al. 2022,calibration,HDL,HDL,tie-break (AV),28,0.433,3.0,3.0,3.0,1.0,3.0,3.0,ET LS IC,NOT robust,1
+CCSDS-123.0-B-2 compressor,Barrios et al. 2021,calibration,HLS,HDL,tie-break (AV),30,0.501,3.0,3.0,3.0,1.0,5.0,3.0,ET LS IC,NOT robust,0
+Lossy CCSDS-123 extension (ARTICo3),Barrios et al. 2020,calibration,HLS,HLS,tie-break (AV),31,0.526,3.0,3.0,3.0,4.0,3.0,3.0,ET LS AV TS IC,NOT robust,1
+CCSDS-123.0-B-2 + encryption,Motto Ros et al. 2021,calibration,HLS,HDL,tie-break (AV),29,0.474,3.0,3.0,3.0,2.0,3.0,3.0,ET LS AV TS IC,NOT robust,0
+ADAPT front-end event pipeline,Sudvarg et al. 2024,calibration,HLS,HLS,threshold,34,0.601,4.0,3.0,4.0,2.0,3.0,3.0,ET LS AV TS IC,NOT robust,1
+Star-tracker FGF centroiding,Panousopoulos et al. 2024,calibration,HLS,HDL,tie-break (AV),31,0.526,3.0,3.0,4.0,2.0,3.0,3.0,ET LS DR AV TS IC,NOT robust,0
+ESPERTA SEP predictor,Antunes et al. 2026,calibration,HLS,HLS,threshold,39,0.731,4.0,3.0,5.0,5.0,3.0,3.0,ET LS DR AV TS IC,NOT robust,1
+MMS plasma-region CNNs,Antunes et al. 2026,calibration,HLS,HLS,threshold,39,0.731,4.0,3.0,5.0,5.0,3.0,3.0,ET LS TS IC,NOT robust,1
+ANN accelerators,Traiola et al. 2024,calibration,HLS,HLS,threshold,36,0.657,3.0,3.0,5.0,5.0,3.0,3.0,ET LS AV TS IC,NOT robust,1
+OPS-SAT telemetry anomaly detection,Novoselnik et al. 2025,calibration,HDL,HLS,threshold,42,0.806,5.0,3.0,5.0,5.0,3.0,3.0,ET LS TS IC,NOT robust,0
+CHIME cloud detection (SVM),Barrios et al. OBPDC 2020,test,HDL,HLS,threshold,35,0.616,3.0,3.0,5.0,4.0,3.0,3.0,ET LS AV IC,NOT robust,0
+CHIME cloud pre-quantization,Barrios et al. OBPDC 2020,test,HDL,HDL,tie-break (AV),33,0.563,3.0,3.0,5.0,2.0,3.0,3.0,ET LS AV IC,NOT robust,1
+"CHIME CCSDS-123 predictor (HLS tried, final RTL)",Barrios et al. OBPDC 2020,test,HDL,HDL,tie-break (AV),28,0.433,3.0,3.0,3.0,1.0,3.0,3.0,ET LS IC,NOT robust,1
+OLTAE pose-estimation core,Bhaskara & Majji 2022,test,HDL,HDL,cap,25,0.377,1.0,3.0,4.0,2.0,3.0,3.0,ET LS DR AV TS IC,robust,1
+iVisNav least-squares core,Bhaskara & Majji (iVisNav),test,HLS,HDL,cap,25,0.377,1.0,3.0,4.0,2.0,3.0,3.0,ET LS DR AV TS IC,robust,0
+Orbit propagator (Runge-Kutta),PoliMi MSc thesis,test,HLS,HDL,cap,29,0.466,1.0,5.0,4.0,2.0,3.0,3.0,ET LS AV TS IC clock,robust,0
+SEXTANT Harris feature detection,Lentaris et al. (ESA SEXTANT),test,HDL,HDL,cap,30,0.504,2.0,3.0,5.0,2.0,3.0,3.0,LS AV TS IC,robust,1
+SEXTANT feature description,Lentaris et al. (ESA SEXTANT),test,HDL,HDL,cap,28,0.451,2.0,3.0,4.0,2.0,3.0,3.0,LS AV TS IC,robust,1
+SEXTANT feature matching,Lentaris et al. (ESA SEXTANT),test,HDL,HDL,cap,26,0.399,2.0,3.0,3.0,2.0,3.0,3.0,LS AV TS IC,robust,1
+SEXTANT stereo correspondence,Lentaris et al. (ESA SEXTANT),test,HDL,HDL,cap,28,0.451,2.0,3.0,4.0,2.0,3.0,3.0,LS AV TS IC,robust,1
+MobileNetV1 EO classifier,ULPGC (VIDEO project),test,HLS,HLS,threshold,36,0.657,3.0,3.0,5.0,5.0,3.0,3.0,ET LS TS IC,NOT robust,1
+SAR processor (HLS + RIFFA),"Electronics 2023, 12, 2558",test,HLS,HLS,threshold,33,0.578,3.0,3.0,5.0,2.0,3.0,3.0,ET LS DR AV TS IC,NOT robust,1
+Multi-channel stripmap SAR imaging,"IEICE ELEX 2018, 15(10)",test,HLS,HLS,threshold,33,0.578,3.0,3.0,5.0,2.0,3.0,3.0,ET LS DR AV TS IC,NOT robust,1
+SpaceWire-b codec,ESA IP portfolio,calibration,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+Packet telecommand decoder (PTCD),ESA IP portfolio,calibration,HDL,HDL,gate G2,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+TC authentication unit (AUIP),ESA IP portfolio,calibration,HDL,HDL,gate G2,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+Packet telemetry encoder (PTME),ESA IP portfolio,calibration,HDL,HDL,threshold,26,0.396,3.0,3.0,2.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+CAN controller (HurriCANe),ESA IP portfolio,calibration,HDL,HDL,gate G4,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+AHB-to-AHB bridge (AHBR),ESA IP portfolio,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+CANopen services (CCIPC),ESA IP portfolio,test,HDL,HDL,cap,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+CCSDS time code / time manager (CUC-CTM),ESA IP portfolio,test,HDL,HDL,gate G4,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+EDAC encoder/decoder,ESA IP portfolio,test,HDL,HDL,gate G4,30,0.5,3.0,3.0,4.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+Fault-tolerant DDR2/3 controller (FTADDR),ESA IP portfolio,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+MIL-STD-1553 interface (IP1553),ESA IP portfolio,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+AHB monitor (IPMON),ESA IP portfolio,test,HDL,HDL,cap,30,0.493,5.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+LEON2-FT processor,ESA IP portfolio,test,HDL,HDL,gate G2,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+Packet TC decoder in AHB wrapper (PDEC),ESA IP portfolio,test,HDL,HDL,gate G2,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+SpaceWire-AMBA codec,ESA IP portfolio,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+SpaceWire RMAP,ESA IP portfolio,test,HDL,HDL,cap,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+SpaceWire time distribution (SpWTDP),ESA IP portfolio,test,HDL,HDL,gate G4,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+SpaceFibre port,ESA IP portfolio,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+SCCC telemetry channel coder,ESA IP portfolio,test,HDL,HDL,tie-break (AV),30,0.5,3.0,3.0,4.0,1.0,3.0,3.0,ET LS TS IC,NOT robust,1
+Wavelet image compressor (WIC),ESA IP portfolio,test,HDL,HDL,tie-break (AV),31,0.526,3.0,3.0,4.0,2.0,3.0,3.0,ET LS AV TS IC,NOT robust,1
+Configuration scrubber (GRSCRUB),Gaisler GRLIB,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+MIL-STD-1553B controller (GR1553B),Gaisler GRLIB,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+CAN 2.0 controller (GRCAN),Gaisler GRLIB,test,HDL,HDL,gate G4,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+LEON3 processor,Gaisler GRLIB,test,HDL,HDL,gate G2,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+Memory controller with EDAC (FTMCTRL),Gaisler GRLIB,test,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1
+AES-128 core (GRAES),Gaisler GRLIB,test,HDL,HDL,tie-break (AV),32,0.552,3.0,3.0,5.0,1.0,3.0,3.0,ET LS TS IC,NOT robust,1
+SEM configuration scrubber,AMD/Xilinx PG036,calibration,HDL,HDL,gate G3,24,0.343,3.0,3.0,1.0,1.0,3.0,3.0,ET LS TS IC,robust,1

@@ -1,0 +1,7 @@
+numpy
+onnx==1.19.1
+qonnx
+onnxruntime
+tifffile
+pillow
+matplotlib

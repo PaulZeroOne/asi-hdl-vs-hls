@@ -1,0 +1,19 @@
+# Vivado / Vitis / xsim output
+*_prj/
+.Xil/
+xsim.dir/
+*.jou
+*.log
+*.pb
+*.wdb
+*.vcd
+**/hdl/reports/
+**/fi/hdl/
+**/fi/hls/
+**/fi/hls_fx/
+**/fi/*.png
+# CloudSatNet: downloaded model and the weights generated from it
+**/model/
+**/cloudtail_rom.vh
+**/cloudtail_rom.h
+__pycache__/
