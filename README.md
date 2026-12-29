@@ -72,4 +72,3 @@ All eight versions meet 100 MHz.
 ## Next steps
 
 1. Flip wiring bits on a real Basys3.
-2. Read interface complexity and severity from each paper instead of assuming them.
