@@ -10,7 +10,7 @@ This project builds a scorecard, the **Aerospace Suitability Index (ASI)**, that
 | --- | --- | --- |
 | [1. The card](1_card) | How is the choice made? | Six metrics, one score, one answer |
 | [2. Literature check](2_literature_check) | Does it agree with real space designs? | **45 of 52** published blocks (κ 0.61) |
-| [3. Hardware tests](3_hardware_tests) | Is the answer actually better when built? | Five of six blocks measured, **mixed** |
+| [3. Hardware tests](3_hardware_tests) | Does the chosen version also fail less often? | **No clear link**: 2 of 4 blocks contradict the card, 2 are mixed |
 
 ## 1. How the card works
 
@@ -37,34 +37,39 @@ The six metrics: error tolerance, latency slack, dataflow regularity, algorithm 
 
 Twenty of the 52 blocks are decided by a gate and are easy. On the 32 blocks that need scoring, the card matches **25** (κ 0.53). The [seven misses](2_literature_check#the-seven-misses) are explained one by one.
 
-## 3. Does the choice hold up in hardware?
+## 3. Does the chosen version also fail less often?
 
-Each block is built twice, in HDL and in HLS, for the same FPGA (Artix-7 on a Basys3) at 100 MHz. Then thousands of single bit-flips are injected in simulation to see how often each version fails.
+Four published space blocks are built twice, in HDL and in HLS, for the same FPGA (Artix-7 on a Basys3) at 100 MHz. Then thousands of single bits are flipped in simulation to see how often each version fails. **[How the fault injection works, in simple steps](3_hardware_tests/HOW_FAULT_INJECTION_WORKS.md)**
 
-![Upset exposure of the HDL and HLS versions](3_hardware_tests/upset_exposure.png)
+![HLS exposure compared with HDL](3_hardware_tests/hls_vs_hdl.png)
 
-| Block | Card | What the build shows | Card supported? |
-| --- | --- | --- | --- |
-| [FIR filter](3_hardware_tests/fir) (warm-up) | HLS | HLS has 12% less upset exposure | Yes |
-| [Star-tracker centroiding](3_hardware_tests/star_tracker_centroiding) | HLS | HLS is fast enough, but HDL has 43% less exposure | Partly |
-| [ADAPT front end](3_hardware_tests/adapt_front_end) | HDL | HLS also meets the 300-cycle deadline (278 vs 274) | Not confirmed |
-| [ADAPT island detection](3_hardware_tests/adapt_island_detection) | HDL | HDL has 64% less exposure, but misses 100 MHz | Open |
-| [ESPERTA solar-storm warning](3_hardware_tests/esperta_warning) | HDL | HDL has 52% less exposure | Yes |
-| [CloudSatNet last stage](3_hardware_tests/cloudsatnet_last_stage) | HLS | Not run yet | – |
+| Block | Card said | Stored data | LUT configuration | Card and reliability |
+| --- | --- | --- | --- | --- |
+| [ADAPT island detection](3_hardware_tests/adapt_island_detection) | HLS | HDL better | HDL better | Contradicted |
+| [ADAPT front end](3_hardware_tests/adapt_front_end) | HLS | HDL better | HLS better | Mixed |
+| [ESPERTA solar-storm warning](3_hardware_tests/esperta_warning) | HDL | Tie | HLS better | Mixed |
+| [Star-tracker centroiding](3_hardware_tests/star_tracker_centroiding) | HLS | HDL better | HDL better | Contradicted |
 
-**What this says so far:** a flip-flop in the HLS version is less likely to cause a failure in every block compared. But HLS often uses many more flip-flops, so in three of four blocks the hand-written version has less total exposure.
+All eight versions meet 100 MHz.
+
+**What this says**
+
+- The card predicts which flow space teams choose. It does **not** predict which version survives bit-flips better, so an HLS answer is not a reliability claim.
+- For stored data, HDL was better in three blocks and tied in one. For LUT configuration it is two against two.
+- What is tested matters. In the ADAPT front end, flipping only flip-flops would have made HLS look over seven times better, because it keeps its data in RAM instead.
+- The card also weighs development effort and later changes. These tests do not measure that.
 
 ## Known limits
 
 - Literature inputs are partly assumed. Interface complexity is a default value for all 52 blocks.
-- Only flip-flops are injected. Configuration memory, block RAM and DSP registers are not, and configuration memory is a major upset target in SRAM FPGAs.
-- Everything is simulation of the synthesised netlist. Nothing has run on the board or under a beam.
+- The wiring part of the configuration memory, its largest part, is not tested. It needs a test on the board.
+- In island detection, the block RAMs and DSP registers of the HLS version are not flipped, so its real exposure is higher than shown.
+- Everything is simulation. Nothing has run on the board or under a beam.
+- Four blocks are too few for a statistical claim.
+- Three of the four were already tested in an earlier version of this repo, on flip-flops only, so those are repeats and not blind tests.
 - Apart from the ADAPT HLS functions, both versions of each block were written for this project, with AI assistance. See [THIRD_PARTY.md](THIRD_PARTY.md) for what comes from others.
 
 ## Next steps
 
-1. Pipeline the island-detection HDL so it meets 100 MHz, then rerun it.
-2. Fix the HLS fault run of the ADAPT front end, which stops at its fault-free check.
-3. Run the ESPERTA HDL implementation and the CloudSatNet block.
-4. Read interface complexity and severity from each paper instead of assuming them.
-"# asi-hdl-vs-hls" 
+1. Flip wiring bits on a real Basys3.
+2. Read interface complexity and severity from each paper instead of assuming them.

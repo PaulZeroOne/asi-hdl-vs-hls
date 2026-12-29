@@ -1,8 +1,8 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Sun Dec 20 19:38:24 2026
-| Host         : (removed) running 64-bit major release  (build 9200)
+| Date         : Mon Dec 28 23:56:34 2026
+| Host         : G15_Paul running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file reports/timing.rpt
 | Design       : cg
 | Device       : 7a35t-cpg236
@@ -53,8 +53,8 @@ Table of Contents
 2. checking constant_clock (0)
 3. checking pulse_width_clock (0)
 4. checking unconstrained_internal_endpoints (0)
-5. checking no_input_delay (15)
-6. checking no_output_delay (30)
+5. checking no_input_delay (16)
+6. checking no_output_delay (19)
 7. checking multiple_clock (0)
 8. checking generated_clocks (0)
 9. checking loops (0)
@@ -84,16 +84,16 @@ Table of Contents
  There are 0 pins that are not constrained for maximum delay due to constant clock.
 
 
-5. checking no_input_delay (15)
+5. checking no_input_delay (16)
 -------------------------------
- There are 15 input ports with no input delay specified. (HIGH)
+ There are 16 input ports with no input delay specified. (HIGH)
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
 
-6. checking no_output_delay (30)
+6. checking no_output_delay (19)
 --------------------------------
- There are 30 ports with no output delay specified. (HIGH)
+ There are 19 ports with no output delay specified. (HIGH)
 
  There are 0 ports with no output delay but user has a false path constraint
 
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      2.344        0.000                      0                  278        0.193        0.000                      0                  278        4.500        0.000                       0                   164  
+      3.880        0.000                      0                  808        0.124        0.000                      0                  808        4.020        0.000                       0                   417  
 
 
 All user specified timing constraints are met.
@@ -161,7 +161,7 @@ ap_clk  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-ap_clk              2.344        0.000                      0                  278        0.193        0.000                      0                  278        4.500        0.000                       0                   164  
+ap_clk              3.880        0.000                      0                  808        0.124        0.000                      0                  808        4.020        0.000                       0                   417  
 
 
 ------------------------------------------------------------------------------------------------
@@ -192,24 +192,24 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  ap_clk
   To Clock:  ap_clk
 
-Setup :            0  Failing Endpoints,  Worst Slack        2.344ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.193ns,  Total Violation        0.000ns
-PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        3.880ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.124ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        4.020ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             2.344ns  (required time - arrival time)
-  Source:                 bit_i_reg[1]/C
+Slack (MET) :             3.880ns  (required time - arrival time)
+  Source:                 ph_reg[2]/C
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            remx_reg[0]/CE
+  Destination:            stage[1].rem_reg[1][0]/D
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (ap_clk rise@10.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        7.195ns  (logic 1.752ns (24.350%)  route 5.443ns (75.650%))
-  Logic Levels:           6  (CARRY4=2 LUT3=1 LUT4=1 LUT6=2)
+  Data Path Delay:        6.065ns  (logic 2.222ns (36.634%)  route 3.843ns (63.366%))
+  Logic Levels:           7  (CARRY4=4 LUT3=1 LUT5=2)
   Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
     Source Clock Delay      (SCD):    0.973ns
@@ -224,40 +224,44 @@ Slack (MET) :             2.344ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=163, unset)          0.973     0.973    ap_clk
-    SLICE_X10Y57         FDRE                                         r  bit_i_reg[1]/C
+                         net (fo=416, unset)          0.973     0.973    ap_clk
+    SLICE_X3Y37          FDRE                                         r  ph_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X10Y57         FDRE (Prop_fdre_C_Q)         0.518     1.491 r  bit_i_reg[1]/Q
-                         net (fo=44, routed)          1.112     2.603    bit_i_reg_n_0_[1]
-    SLICE_X12Y52         LUT6 (Prop_lut6_I2_O)        0.124     2.727 f  remx[15]_i_13/O
-                         net (fo=2, routed)           1.021     3.748    remx[15]_i_13_n_0
-    SLICE_X12Y52         LUT3 (Prop_lut3_I0_O)        0.150     3.898 f  remx[15]_i_7/O
-                         net (fo=6, routed)           0.694     4.593    remx[15]_i_7_n_0
-    SLICE_X10Y48         LUT6 (Prop_lut6_I4_O)        0.328     4.921 r  qx[2]_i_13/O
-                         net (fo=1, routed)           0.476     5.396    qx[2]_i_13_n_0
-    SLICE_X10Y50         CARRY4 (Prop_carry4_DI[3]_CO[3])
-                                                      0.396     5.792 r  qx_reg[2]_i_3/CO[3]
-                         net (fo=1, routed)           0.000     5.792    qx_reg[2]_i_3_n_0
-    SLICE_X10Y51         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     5.909 r  qx_reg[2]_i_2/CO[3]
-                         net (fo=6, routed)           1.096     7.005    qx_reg[2]_i_2_n_0
-    SLICE_X9Y57          LUT4 (Prop_lut4_I2_O)        0.119     7.124 r  remx[23]_i_1/O
-                         net (fo=26, routed)          1.044     8.168    remx[23]_i_1_n_0
-    SLICE_X10Y47         FDRE                                         r  remx_reg[0]/CE
+    SLICE_X3Y37          FDRE (Prop_fdre_C_Q)         0.456     1.429 r  ph_reg[2]/Q
+                         net (fo=8, routed)           0.987     2.416    ph_reg_n_0_[2]
+    SLICE_X4Y37          LUT3 (Prop_lut3_I0_O)        0.154     2.570 r  stage[0].den[0][15]_i_2/O
+                         net (fo=87, routed)          1.712     4.282    stage[0].den[0][15]_i_2_n_0
+    SLICE_X7Y45          LUT5 (Prop_lut5_I3_O)        0.327     4.609 r  stage[1].rem[1][7]_i_9/O
+                         net (fo=1, routed)           0.000     4.609    stage[1].rem[1][7]_i_9_n_0
+    SLICE_X7Y45          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     5.159 r  stage[1].rem_reg[1][7]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.159    stage[1].rem_reg[1][7]_i_2_n_0
+    SLICE_X7Y46          CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     5.273 r  stage[1].rem_reg[1][11]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.273    stage[1].rem_reg[1][11]_i_2_n_0
+    SLICE_X7Y47          CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     5.387 r  stage[1].nq_reg[1][0]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.387    stage[1].nq_reg[1][0]_i_2_n_0
+    SLICE_X7Y48          CARRY4 (Prop_carry4_CI_CO[1])
+                                                      0.178     5.565 r  stage[1].nq_reg[1][0]_i_1/CO[1]
+                         net (fo=18, routed)          1.144     6.709    stage[1].nq_reg[1][0]_i_1_n_2
+    SLICE_X7Y43          LUT5 (Prop_lut5_I3_O)        0.329     7.038 r  stage[1].rem[1][0]_i_1/O
+                         net (fo=1, routed)           0.000     7.038    stage[1].rem[1][0]_i_1_n_0
+    SLICE_X7Y43          FDRE                                         r  stage[1].rem_reg[1][0]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)    10.000    10.000 r  <hidden>
                                                       0.000    10.000 r  ap_clk
-                         net (fo=163, unset)          0.924    10.924    ap_clk
-    SLICE_X10Y47         FDRE                                         r  remx_reg[0]/C
+                         net (fo=416, unset)          0.924    10.924    ap_clk
+    SLICE_X7Y43          FDRE                                         r  stage[1].rem_reg[1][0]/C
                          clock pessimism              0.000    10.924    <hidden>
                          clock uncertainty           -0.035    10.889    <hidden>
-    SLICE_X10Y47         FDRE (Setup_fdre_C_CE)      -0.377    10.512    remx_reg[0]
+    SLICE_X7Y43          FDRE (Setup_fdre_C_D)        0.029    10.918    stage[1].rem_reg[1][0]
   -------------------------------------------------------------------
-                         required time                         10.512    <hidden>
-                         arrival time                          -8.168    <hidden>
+                         required time                         10.918    <hidden>
+                         arrival time                          -7.038    <hidden>
   -------------------------------------------------------------------
-                         slack                                  2.344    <hidden>
+                         slack                                  3.880    <hidden>
 
 
 
@@ -265,16 +269,16 @@ Slack (MET) :             2.344ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.193ns  (arrival time - required time)
-  Source:                 cnt_reg[0]/C
+Slack (MET) :             0.124ns  (arrival time - required time)
+  Source:                 hbase_reg[4]/C
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            cnt_reg[3]/D
-                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            stage[2].base_reg[2][4]_srl3/D
+                            (rising edge-triggered cell SRL16E clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (ap_clk rise@0.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        0.306ns  (logic 0.186ns (60.780%)  route 0.120ns (39.220%))
-  Logic Levels:           1  (LUT5=1)
+  Data Path Delay:        0.263ns  (logic 0.141ns (53.700%)  route 0.122ns (46.300%))
+  Logic Levels:           0  
   Clock Path Skew:        0.022ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.432ns
     Source Clock Delay      (SCD):    0.410ns
@@ -284,27 +288,26 @@ Slack (MET) :             0.193ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=163, unset)          0.410     0.410    ap_clk
-    SLICE_X4Y54          FDRE                                         r  cnt_reg[0]/C
+                         net (fo=416, unset)          0.410     0.410    ap_clk
+    SLICE_X4Y50          FDRE                                         r  hbase_reg[4]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X4Y54          FDRE (Prop_fdre_C_Q)         0.141     0.551 r  cnt_reg[0]/Q
-                         net (fo=7, routed)           0.120     0.671    cnt_reg_n_0_[0]
-    SLICE_X5Y54          LUT5 (Prop_lut5_I2_O)        0.045     0.716 r  cnt[3]_i_1/O
-                         net (fo=1, routed)           0.000     0.716    cnt[3]
-    SLICE_X5Y54          FDRE                                         r  cnt_reg[3]/D
+    SLICE_X4Y50          FDRE (Prop_fdre_C_Q)         0.141     0.551 r  hbase_reg[4]/Q
+                         net (fo=1, routed)           0.122     0.673    hbase_reg_n_0_[4]
+    SLICE_X2Y50          SRL16E                                       r  stage[2].base_reg[2][4]_srl3/D
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=163, unset)          0.432     0.432    ap_clk
-    SLICE_X5Y54          FDRE                                         r  cnt_reg[3]/C
+                         net (fo=416, unset)          0.432     0.432    ap_clk
+    SLICE_X2Y50          SRL16E                                       r  stage[2].base_reg[2][4]_srl3/CLK
                          clock pessimism              0.000     0.432    <hidden>
-    SLICE_X5Y54          FDRE (Hold_fdre_C_D)         0.091     0.523    cnt_reg[3]
+    SLICE_X2Y50          SRL16E (Hold_srl16e_CLK_D)
+                                                      0.117     0.549    stage[2].base_reg[2][4]_srl3
   -------------------------------------------------------------------
-                         required time                         -0.523    <hidden>
-                         arrival time                           0.716    <hidden>
+                         required time                         -0.549    <hidden>
+                         arrival time                           0.673    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.193    <hidden>
+                         slack                                  0.124    <hidden>
 
 
 
@@ -317,10 +320,10 @@ Waveform(ns):       { 0.000 5.000 }
 Period(ns):         10.000
 Sources:            { ap_clk }
 
-Check Type        Corner  Lib Pin  Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location     Pin
-Min Period        n/a     FDRE/C   n/a            1.000         10.000      9.000      SLICE_X8Y56  FSM_sequential_state_reg[0]/C
-Low Pulse Width   Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X8Y56  FSM_sequential_state_reg[0]/C
-High Pulse Width  Slow    FDRE/C   n/a            0.500         5.000       4.500      SLICE_X8Y56  FSM_sequential_state_reg[0]/C
+Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location     Pin
+Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X0Y15  sx_reg/CLK
+Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X2Y50  stage[2].base_reg[2][0]_srl3/CLK
+High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X2Y50  stage[2].base_reg[2][0]_srl3/CLK
 
 
 

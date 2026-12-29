@@ -1,49 +1,54 @@
-// Shared functional testbench: hdl/isl.v or the RTL exported by Vitis HLS (top "isl").
+// Functional test, for the HDL version or for the Verilog that Vitis generates (same ports).
+// Checks every beat and every centroid of 400 events, first at full speed, then with random
+// input gaps and output stalls. Prints the latency and the shortest event interval.
+// Signals to probe: merged_integrals_TVALID/TREADY, integ_out_TVALID/TREADY,
+//                   cent_out_TVALID/TREADY/TDATA, ei, ec, err
 `timescale 1ns/1ps
 module tb_isl;
-    parameter NE = 400, GAP_PCT = 10, STALL_PCT = 20;
-    localparam NB = NE * 20;
-    reg ap_clk = 0, ap_rst_n = 0;
-    reg  [511:0] merged_integrals_TDATA = 0; reg merged_integrals_TVALID = 0; wire merged_integrals_TREADY;
-    wire [511:0] integ_out_TDATA; wire integ_out_TVALID; reg integ_out_TREADY = 0;
-    wire [47:0] cent_out_TDATA; wire cent_out_TVALID; reg cent_out_TREADY = 0;
+    localparam E = 400, NB = E * 20;
+    reg ap_clk = 0, ap_rst_n = 1;   // starts high: the Vitis RTL needs to see reset fall
+    reg [511:0] din = 0; reg vin = 0; wire rin;
+    wire [511:0] yi; wire vi; reg ri = 0;
+    wire [47:0] yc; wire vc; reg rc = 0;
     isl dut (.ap_clk(ap_clk), .ap_rst_n(ap_rst_n),
-             .merged_integrals_TDATA(merged_integrals_TDATA), .merged_integrals_TVALID(merged_integrals_TVALID),
-             .merged_integrals_TREADY(merged_integrals_TREADY),
-             .integ_out_TDATA(integ_out_TDATA), .integ_out_TVALID(integ_out_TVALID), .integ_out_TREADY(integ_out_TREADY),
-             .cent_out_TDATA(cent_out_TDATA), .cent_out_TVALID(cent_out_TVALID), .cent_out_TREADY(cent_out_TREADY));
+             .merged_integrals_TDATA(din), .merged_integrals_TVALID(vin), .merged_integrals_TREADY(rin),
+             .integ_out_TDATA(yi), .integ_out_TVALID(vi), .integ_out_TREADY(ri),
+             .cent_out_TDATA(yc), .cent_out_TVALID(vc), .cent_out_TREADY(rc));
     always #5 ap_clk = ~ap_clk;
-    reg [511:0] din [0:NB-1]; reg [511:0] gi [0:NB-1]; reg [47:0] gc [0:NE-1];
-    integer sent = 0, goti = 0, gotc = 0, err = 0, cyc = 0;
+    reg [511:0] b [0:NB-1]; reg [47:0] c [0:E-1];
+    integer t0 [0:E-1];
+    integer s, ei, ec, err, cyc, pct, lat, latmax, ph, tl, iv, ivmax;
+    integer total = 0;
+    reg ai, ao, ac; reg [511:0] yi1; reg [47:0] yc1;
     initial begin
-        $readmemh("integrals.txt", din); $readmemh("golden_integrals.txt", gi); $readmemh("golden_centroid.txt", gc);
-        $dumpfile("tb_isl.vcd"); $dumpvars(1, tb_isl);
-        repeat (5) @(posedge ap_clk); ap_rst_n <= 1;
-    end
-    always @(posedge ap_clk) if (ap_rst_n) begin
-        cyc <= cyc + 1;
-        if (merged_integrals_TVALID && merged_integrals_TREADY) sent = sent + 1;
-        if (!merged_integrals_TVALID || merged_integrals_TREADY) begin
-            merged_integrals_TVALID <= (sent < NB) && (($urandom % 100) >= GAP_PCT);
-            merged_integrals_TDATA  <= (sent < NB) ? din[sent] : 512'd0;
-        end
-        if (integ_out_TVALID && integ_out_TREADY) begin
-            if (integ_out_TDATA !== gi[goti]) begin if (err < 5) $display("integral beat %0d mismatch", goti); err = err + 1; end
-            goti = goti + 1;
-        end
-        if (cent_out_TVALID && cent_out_TREADY) begin
-            if (cent_out_TDATA !== gc[gotc]) begin
-                if (err < 5) $display("centroid %0d: got %h expected %h", gotc, cent_out_TDATA, gc[gotc]);
-                err = err + 1;
+        $readmemh("beats.txt", b); $readmemh("centroids.txt", c);
+        for (ph = 0; ph < 2; ph = ph + 1) begin
+            pct = ph * 30; #1 ap_rst_n = 0; vin = 0; ri = 0; rc = 0;
+            s = 0; ei = 0; ec = 0; err = 0; cyc = 0; latmax = 0; ivmax = 0; tl = 0;
+            repeat (20) @(negedge ap_clk);
+            ap_rst_n = 1;
+            while ((ei < NB || ec < E) && cyc < 2000000) begin
+                if (!vin || ai) vin = (s < NB) && ($urandom % 100 >= pct);   // keep TVALID until accepted
+                din = vin ? b[s] : 512'bx;
+                ri = $urandom % 100 >= pct; rc = $urandom % 100 >= pct;
+                #4 ai = vin & rin; ao = vi & ri; ac = vc & rc; yi1 = yi; yc1 = yc;
+                if (ai && s % 20 == 0) t0[s / 20] = cyc;
+                if (ai) s = s + 1;
+                if (ao) begin if (yi1 !== b[ei]) err = err + 1; ei = ei + 1; end
+                if (ac) begin
+                    if (yc1 !== c[ec]) err = err + 1;
+                    lat = cyc - t0[ec]; if (lat > latmax) latmax = lat;
+                    iv = cyc - tl; tl = cyc; if (ec > 0 && iv > ivmax) ivmax = iv;
+                    ec = ec + 1;
+                end
+                cyc = cyc + 1; @(negedge ap_clk);
             end
-            gotc = gotc + 1;
+            $display("%0s: %0s  %0d beats, %0d centroids, %0d errors, %0d cycles/event, longest latency %0d, longest interval %0d",
+                     ph ? "random gaps and stalls" : "full speed", (err == 0 && ei == NB && ec == E) ? "PASS" : "FAIL",
+                     ei, ec, err, cyc / E, latmax, ivmax);
+            if (err != 0 || ei != NB || ec != E) total = total + 1;
         end
-        integ_out_TREADY <= ($urandom % 100) >= STALL_PCT;
-        cent_out_TREADY  <= ($urandom % 100) >= STALL_PCT;
-        if (goti == NB && gotc == NE) begin
-            $display("%s: %0d events, %0d errors, %0d cycles (%0d per event)", err ? "FAIL" : "PASS", NE, err, cyc, cyc / NE);
-            $finish;
-        end
-        if (cyc > 50 * NB) begin $display("TIMEOUT: %0d beats, %0d centroids", goti, gotc); $finish; end
+        $display(total == 0 ? "ALL PASS" : "FAILED");
+        $finish;
     end
 endmodule

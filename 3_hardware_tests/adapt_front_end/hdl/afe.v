@@ -1,139 +1,112 @@
-// One ADAPT ALPHA front end, hand-written RTL twin of the published HLS kernel.
-// Same ports, stream format and arithmetic: pedestal subtraction, four windowed
-// integrals (window = [start, end] relative to the trigger, wrapping the 256-sample
-// ring), zero suppression. Instead of prefix sums it keeps 4 x 16 running
-// accumulators and adds each sample to the windows that contain it (same result).
-// Per event: header beat, 9 config cycles, 1 setup cycle, 256 samples (1 per clock),
-// 2 drain cycles, 4 output beats.
+// One ADAPT ALPHA front end in hand-written RTL: pedestal subtraction, four windowed integrals and
+// zero suppression for 16 channels x 256 samples. Same ports and same results as the published HLS code.
+// Instead of storing all samples and 257 prefix sums, each window has a running sum per channel, and a
+// sample is added when it lies inside the window. No block RAM and no DSP.
+//   start (4 clocks): read the window limits, clear the sums
+//   P1 sample register (the pedestal arrives in the same clock)   P2 difference + "inside window" flags
+//   P3 running sums        then 4 output words
+// Signals to probe: state, scnt, v1, v2, oidx, ap_start, ap_ready, packet_samples_read, zeroed_integrals_write
 `timescale 1ns/1ps
 module afe (
     input  wire         ap_clk,
-    input  wire         ap_rst_n,
+    input  wire         ap_rst,
     input  wire         ap_start,
-    output reg          ap_done,
+    output wire         ap_done,
     output wire         ap_idle,
-    output reg          ap_ready,
-    input  wire [255:0] pkt_in_TDATA,
-    input  wire         pkt_in_TVALID,
-    output wire         pkt_in_TREADY,
+    output wire         ap_ready,
+    input  wire [255:0] packet_samples_dout,
+    input  wire         packet_samples_empty_n,
+    output wire         packet_samples_read,
+    input  wire [7:0]   bank,
+    input  wire [7:0]   starting_sample_number,
+    input  wire [15:0]  base_addr,
     output wire [8:0]   peds_address0,
     output wire         peds_ce0,
     input  wire [255:0] peds_q0,
     output wire [2:0]   bounds_address0,
     output wire         bounds_ce0,
     input  wire [15:0]  bounds_q0,
+    output wire [2:0]   bounds_address1,
+    output wire         bounds_ce1,
+    input  wire [15:0]  bounds_q1,
     output wire [1:0]   zero_thresholds_address0,
     output wire         zero_thresholds_ce0,
     input  wire [31:0]  zero_thresholds_q0,
-    output wire [511:0] integ_out_TDATA,
-    output wire         integ_out_TVALID,
-    input  wire         integ_out_TREADY
+    output wire [511:0] zeroed_integrals_din,
+    input  wire         zeroed_integrals_full_n,
+    output wire         zeroed_integrals_write
 );
-    localparam NC = 16, NI = 4;
-    localparam S_HDR = 3'd0, S_CFG = 3'd1, S_PREP = 3'd2, S_SMP = 3'd3, S_DRAIN = 3'd4, S_OUT = 3'd5;
+    localparam IDLE = 2'd0, SAMPLE = 2'd1, DRAIN = 2'd2, OUT = 2'd3;
+    reg  [1:0] state;
+    reg  [2:0] k;                          // window limits read so far
+    reg  [7:0] scnt;                       // samples taken
+    reg  [1:0] oidx;                       // integral being written
+    reg        v1, v2;
+    wire       load  = (state == IDLE) & ap_start & (k < 3'd4);
+    wire       take  = packet_samples_read;
+    wire       write = zeroed_integrals_write;
 
-    reg  [2:0]  state;
-    reg         bank;
-    reg  [7:0]  ssn, base;
-    reg  [3:0]  k;                          // config / drain counter
-    reg  [8:0]  scnt;                       // next sample to accept (0..256)
-    reg  [1:0]  oidx;
-    reg  signed [15:0] bnd [0:2*NI-1];
-    reg  signed [31:0] thr [0:NI-1];
-    reg  signed [15:0] wstart [0:NI-1], wend [0:NI-1];
+    // ---- window limits: (limit + base) modulo 256 is the wrapped position
+    reg  [7:0] wstart [0:3], wend [0:3];
+    assign bounds_address0 = {k[1:0], 1'b0};
+    assign bounds_address1 = {k[1:0], 1'b1};
+    assign bounds_ce0 = load;
+    assign bounds_ce1 = load;
+    wire [1:0] kd = k[1:0] - 2'd1;         // the memory answers one clock later
 
-    // pipeline: stage 1 = sample latched (pedestal arrives next cycle), stage 2 = differences
-    reg         v1, v2;
-    reg  [7:0]  s1, s2;
-    reg  [255:0] smp1;
-    reg  signed [16:0] diff [0:NC-1];
-    reg  signed [31:0] acc [0:NI*NC-1];
-
-    wire take = pkt_in_TVALID & pkt_in_TREADY;
-    assign pkt_in_TREADY = ap_rst_n & ((state == S_HDR & ap_start) | (state == S_SMP & scnt < 9'd256));
-    assign ap_idle = (state == S_HDR);
-
-    assign peds_address0 = {bank, ssn + scnt[7:0]};      // bank*256 + (ssn + s) mod 256
-    assign peds_ce0      = (state == S_SMP);
-    assign bounds_address0          = k[2:0];
-    assign bounds_ce0               = (state == S_CFG) & (k < 8);
-    assign zero_thresholds_address0 = k[1:0];
-    assign zero_thresholds_ce0      = (state == S_CFG) & (k < 4);
-
-    // window membership of a sample position for integral i
-    function inwin(input integer i, input [7:0] s);
-        reg signed [15:0] sv;
-        begin
-            sv = {8'b0, s};
-            inwin = (wend[i] < wstart[i]) ? (sv >= wstart[i] || sv <= wend[i])
-                                          : (sv >= wstart[i] && sv <= wend[i]);
-        end
-    endfunction
-
-    // zero-suppressed output beat
-    genvar gc;
-    generate for (gc = 0; gc < NC; gc = gc + 1) begin : g_out
-        wire signed [31:0] a = acc[oidx * NC + gc];
-        assign integ_out_TDATA[32*gc +: 32] = (a < thr[oidx]) ? 32'sd0 : a;
-    end endgenerate
-    assign integ_out_TVALID = (state == S_OUT);
+    // ---- samples
+    assign packet_samples_read = (state == SAMPLE) & packet_samples_empty_n;
+    assign peds_address0 = {bank[0], starting_sample_number + scnt};
+    assign peds_ce0      = take;
+    (* shreg_extract = "no" *) reg [7:0] s1;
+    reg [255:0] x1;
+    reg [3:0]   in2;
+    reg signed [16:0] d2 [0:15];
+    reg signed [24:0] acc [0:63];          // 256 x 17-bit differences always fit in 25 bits
 
     integer i, c;
-    reg signed [15:0] st, en;
     always @(posedge ap_clk) begin
-        ap_done <= 1'b0; ap_ready <= 1'b0;
-        if (!ap_rst_n) begin
-            state <= S_HDR; bank <= 0; ssn <= 0; base <= 0; k <= 0; scnt <= 0; oidx <= 0;
-            v1 <= 0; v2 <= 0; s1 <= 0; s2 <= 0; smp1 <= 0;
-            for (i = 0; i < 2*NI; i = i + 1) bnd[i] <= 0;
-            for (i = 0; i < NI; i = i + 1) begin thr[i] <= 0; wstart[i] <= 0; wend[i] <= 0; end
-            for (c = 0; c < NC; c = c + 1) diff[c] <= 0;
-            for (i = 0; i < NI*NC; i = i + 1) acc[i] <= 0;
-        end else begin
-            // ---- sample pipeline (runs in S_SMP and S_DRAIN)
-            v1 <= (state == S_SMP) & take;
-            if ((state == S_SMP) & take) begin smp1 <= pkt_in_TDATA; s1 <= scnt[7:0]; end
-            v2 <= v1; s2 <= s1;
-            if (v1) for (c = 0; c < NC; c = c + 1)
-                diff[c] <= $signed({1'b0, smp1[16*c +: 16]}) - $signed({1'b0, peds_q0[16*c +: 16]});
-            if (v2) for (i = 0; i < NI; i = i + 1)
-                if (inwin(i, s2)) for (c = 0; c < NC; c = c + 1)
-                    acc[i*NC + c] <= acc[i*NC + c] + diff[c];
+        if ((state == IDLE) & (k != 3'd0)) begin
+            wstart[kd] <= bounds_q0[7:0] + base_addr[7:0];
+            wend[kd]   <= bounds_q1[7:0] + base_addr[7:0];
+        end
+        if (take) begin x1 <= packet_samples_dout; s1 <= scnt; end
+        for (c = 0; c < 16; c = c + 1)
+            d2[c] <= {1'b0, x1[16*c +: 16]} - {1'b0, peds_q0[16*c +: 16]};
+        for (i = 0; i < 4; i = i + 1)
+            in2[i] <= (wend[i] < wstart[i]) ? (s1 >= wstart[i]) | (s1 <= wend[i])
+                                            : (s1 >= wstart[i]) & (s1 <= wend[i]);
+        for (i = 0; i < 4; i = i + 1) for (c = 0; c < 16; c = c + 1)
+            if (state == IDLE) acc[16*i + c] <= 25'sd0;
+            else if (v2 & in2[i]) acc[16*i + c] <= acc[16*i + c] + d2[c];
+    end
 
+    // ---- output: threshold of the next integral is read one clock ahead
+    assign zero_thresholds_address0 = oidx + {1'b0, write};
+    assign zero_thresholds_ce0      = (state == DRAIN) | (state == OUT);
+    assign zeroed_integrals_write   = (state == OUT) & zeroed_integrals_full_n;
+    genvar g;
+    generate for (g = 0; g < 16; g = g + 1) begin : o
+        wire signed [24:0] a = acc[{oidx, 4'd0} + g];
+        wire signed [31:0] w = {{7{a[24]}}, a};
+        assign zeroed_integrals_din[32*g +: 32] = (w < $signed(zero_thresholds_q0)) ? 32'd0 : w;
+    end endgenerate
+
+    // ---- control
+    assign ap_done  = write & (oidx == 2'd3);
+    assign ap_ready = ap_done;
+    assign ap_idle  = (state == IDLE) & ~ap_start;
+    always @(posedge ap_clk) begin
+        if (ap_rst) begin
+            state <= IDLE; k <= 3'd0; scnt <= 8'd0; oidx <= 2'd0; v1 <= 1'b0; v2 <= 1'b0;
+        end else begin
+            v1 <= take; v2 <= v1;
             case (state)
-            S_HDR: if (take) begin
-                       bank <= pkt_in_TDATA[0];
-                       ssn  <= pkt_in_TDATA[23:16];
-                       base <= pkt_in_TDATA[39:32] - pkt_in_TDATA[23:16];   // (fine - ssn) mod 256
-                       for (i = 0; i < NI*NC; i = i + 1) acc[i] <= 0;
-                       k <= 0; ap_ready <= 1'b1;
-                       state <= S_CFG;
-                   end
-            S_CFG: begin                                   // reads issued at k, data back at k+1
-                       if (k >= 1 && k <= 8) bnd[k-1] <= bounds_q0;
-                       if (k >= 1 && k <= 4) thr[k-1] <= zero_thresholds_q0;
-                       if (k == 8) state <= S_PREP; else k <= k + 1;
-                   end
-            S_PREP: begin
-                       for (i = 0; i < NI; i = i + 1) begin
-                           st = bnd[2*i] + $signed({8'b0, base});
-                           en = bnd[2*i+1] + $signed({8'b0, base});
-                           wstart[i] <= (st < 0) ? st + 16'sd256 : st;
-                           wend[i]   <= (en >= 16'sd256) ? en - 16'sd256 : en;
-                       end
-                       scnt <= 0;
-                       state <= S_SMP;
-                   end
-            S_SMP: if (take) begin
-                       scnt <= scnt + 1;
-                       if (scnt == 9'd255) begin k <= 0; state <= S_DRAIN; end
-                   end
-            S_DRAIN: if (!v1 && !v2) begin oidx <= 0; state <= S_OUT; end
-            S_OUT: if (integ_out_TREADY) begin
-                       if (oidx == NI - 1) begin ap_done <= 1'b1; state <= S_HDR; end
-                       oidx <= oidx + 1;
-                   end
-            default: state <= S_HDR;
+                IDLE:   if (k == 3'd4) begin k <= 3'd0; state <= SAMPLE; end
+                        else if (ap_start) k <= k + 3'd1;
+                SAMPLE: if (take) begin scnt <= scnt + 8'd1; if (scnt == 8'd255) state <= DRAIN; end
+                DRAIN:  if (~v1 & ~v2) state <= OUT;
+                OUT:    if (write) begin oidx <= oidx + 2'd1; if (oidx == 2'd3) state <= IDLE; end
             endcase
         end
     end

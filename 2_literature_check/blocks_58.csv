@@ -1,0 +1,59 @@
+Block,Gate,Set,Group,Decided by,Published flow,ASI Valid,Cap,ET,LS,DR,AV,TS,IC,ASI,DECISION
+CCSDS-123 predictor (SHyLoC),,calibration,payload,tie-break (AV),HDL,1,no,3,3,3,1,3,3,28,HDL
+CCSDS-121 entropy coder (SHyLoC),,calibration,payload,tie-break (AV),HDL,1,no,3,3,3,1,3,3,28,HDL
+CCSDS-123.0-B-2 hybrid entropy coder,,calibration,payload,tie-break (AV),HDL,1,no,3,3,3,1,3,3,28,HDL
+CCSDS-123.0-B-2 compressor,,calibration,payload,tie-break (AV),HLS,0,no,3,3,3,1,5,3,30,HDL,midpoint between HDL and HLS
+Lossy CCSDS-123 extension (ARTICo3),,calibration,payload,tie-break (AV),HLS,1,no,3,3,3,4,3,3,31,HLS
+CCSDS-123.0-B-2 + encryption,,calibration,payload,tie-break (AV),HLS,0,no,3,3,3,2,3,3,29,HDL,midpoint between HDL and HLS
+ADAPT front-end event pipeline,,calibration,payload,threshold,HLS,1,no,4,3,4,2,3,3,34,HLS
+Star-tracker FGF centroiding,,calibration,payload,tie-break (AV),HLS,0,no,3,3,4,2,3,3,31,HDL,"the tie-break looks only at AV, so the floating-point need that drove HLS was ignored."
+ESPERTA SEP predictor,,calibration,payload,threshold,HLS,1,no,4,3,5,5,3,3,39,HLS
+MMS plasma-region CNNs,,calibration,payload,threshold,HLS,1,no,4,3,5,5,3,3,39,HLS
+ANN accelerators,,calibration,payload,threshold,HLS,1,no,3,3,5,5,3,3,36,HLS
+OPS-SAT telemetry anomaly detection,,calibration,payload,threshold,HDL,0,no,5,3,5,5,3,3,42,HLS,the team chose VHDL with no stated reason; it's a genuine counterexample to the card.
+CHIME cloud detection (SVM),,test,payload,threshold,HDL,0,no,3,3,5,4,3,3,35,HLS,"an assumed volatile spec pushed  to HLS, while line-rate throughput likely drove the team to HDL."
+CHIME cloud pre-quantization,,test,payload,tie-break (AV),HDL,1,no,3,3,5,2,3,3,33,HDL
+"CHIME CCSDS-123 predictor (HLS tried, final RTL)",,test,payload,tie-break (AV),HDL,1,no,3,3,3,1,3,3,28,HDL
+OLTAE pose-estimation core,,test,gnc,cap,HDL,1,yes,1,3,4,2,3,3,25,HDL
+iVisNav least-squares core,,test,gnc,cap,HLS,0,yes,1,3,4,2,3,3,25,HDL
+Orbit propagator (Runge-Kutta),,test,gnc,cap,HLS,0,yes,1,5,4,2,3,3,29,HDL,"a lab prototype was scored at flight-critical severity, so the cap forced HDL."
+SEXTANT Harris feature detection,,test,gnc,cap,HDL,1,yes,2,3,5,2,3,3,30,HDL
+SEXTANT feature description,,test,gnc,cap,HDL,1,yes,2,3,4,2,3,3,28,HDL
+SEXTANT feature matching,,test,gnc,cap,HDL,1,yes,2,3,3,2,3,3,26,HDL
+SEXTANT stereo correspondence,,test,gnc,cap,HDL,1,yes,2,3,4,2,3,3,28,HDL
+MobileNetV1 EO classifier,,test,payload,threshold,HLS,1,no,3,3,5,5,3,3,36,HLS
+SAR processor (HLS + RIFFA),,test,payload,threshold,HLS,1,no,3,3,5,2,3,3,33,HLS
+Multi-channel stripmap SAR imaging,,test,payload,threshold,HLS,1,no,3,3,5,2,3,3,33,HLS
+SpaceWire-b codec,G3,calibration,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+Packet telecommand decoder (PTCD),G2,calibration,ip,gate G2,HDL,1,yes,3,3,1,1,3,3,24,HDL
+TC authentication unit (AUIP),G2,calibration,ip,gate G2,HDL,1,yes,3,3,1,1,3,3,24,HDL
+Packet telemetry encoder (PTME),,calibration,ip,threshold,HDL,1,no,3,3,2,1,3,3,26,HDL
+CAN controller (HurriCANe),G4,calibration,ip,gate G4,HDL,1,yes,3,3,1,1,3,3,24,HDL
+AHB-to-AHB bridge (AHBR),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+CANopen services (CCIPC),,test,ip,cap,HDL,1,yes,3,3,1,1,3,3,24,HDL
+CCSDS time code / time manager (CUC-CTM),G4,test,ip,gate G4,HDL,1,yes,3,3,1,1,3,3,24,HDL
+EDAC encoder/decoder,G4,test,ip,gate G4,HDL,1,no,3,3,4,1,3,3,30,HDL
+Fault-tolerant DDR2/3 controller (FTADDR),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+MIL-STD-1553 interface (IP1553),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+AHB monitor (IPMON),,test,ip,cap,HDL,1,yes,5,3,1,1,3,3,30,HDL
+LEON2-FT processor,G2,test,ip,gate G2,HDL,1,yes,3,3,1,1,3,3,24,HDL
+Packet TC decoder in AHB wrapper (PDEC),G2,test,ip,gate G2,HDL,1,yes,3,3,1,1,3,3,24,HDL
+SpaceWire-AMBA codec,G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+SpaceWire RMAP,,test,ip,cap,HDL,1,yes,3,3,1,1,3,3,24,HDL
+SpaceWire time distribution (SpWTDP),G4,test,ip,gate G4,HDL,1,yes,3,3,1,1,3,3,24,HDL
+SpaceFibre port,G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+SCCC telemetry channel coder,,test,ip,tie-break (AV),HDL,1,no,3,3,4,1,3,3,30,HDL
+Wavelet image compressor (WIC),,test,ip,tie-break (AV),HDL,1,no,3,3,4,2,3,3,31,HDL
+Configuration scrubber (GRSCRUB),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+MIL-STD-1553B controller (GR1553B),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+CAN 2.0 controller (GRCAN),G4,test,ip,gate G4,HDL,1,yes,3,3,1,1,3,3,24,HDL
+LEON3 processor,G2,test,ip,gate G2,HDL,1,yes,3,3,1,1,3,3,24,HDL
+Memory controller with EDAC (FTMCTRL),G3,test,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+AES-128 core (GRAES),,test,ip,tie-break (AV),HDL,1,no,3,3,5,1,3,3,32,HDL
+SEM configuration scrubber,G3,calibration,ip,gate G3,HDL,1,yes,3,3,1,1,3,3,24,HDL
+CloudSatNet-1 cloud detection CNN,,added,payload,threshold,HLS,1,no,3,5,5,5,5,3,42,HLS
+Binary-network cloud detection (Reiter),,added,payload,threshold,HLS,1,no,3,3,5,5,3,3,36,HLS
+LEO routing CNN (dueling DQN),,added,comms,threshold,HLS,1,no,3,3,5,5,3,3,36,HLS
+Cognitive network controller (SNN routing),,added,comms,tie-break (AV),HLS,1,no,3,3,3,5,3,3,32,HLS
+"SAR ship detection, SPECAN (CSA)",,added,payload,threshold,HLS,1,no,3,3,5,2,3,3,33,HLS
+Chaotic-map generator for video encryption,,added,comms,tie-break (AV),HLS,0,no,3,4,3,2,4,3,32,HDL,"inside the uncertain band; the algorithm was assumed stable, so the tie-break gave HDL."

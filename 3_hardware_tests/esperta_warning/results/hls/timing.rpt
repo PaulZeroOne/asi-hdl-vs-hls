@@ -1,8 +1,8 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Tue Dec 22 20:06:02 2026
-| Host         : (removed) running 64-bit major release  (build 9200)
+| Date         : Mon Dec 28 23:00:33 2026
+| Host         : G15_Paul running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file ./report/esperta_timing_routed.rpt
 | Design       : bd_0_wrapper
 | Device       : 7a35t-cpg236
@@ -43,7 +43,7 @@ Timing Summary Report
 
 Rule       Severity  Description                    Violations  
 ---------  --------  -----------------------------  ----------  
-TIMING-18  Warning   Missing input or output delay  141         
+TIMING-18  Warning   Missing input or output delay  108         
 
 Note: This report is based on the most recent report_methodology run and may not be up-to-date. Run report_methodology on the current design for the latest report.
 
@@ -57,8 +57,8 @@ Table of Contents
 2. checking constant_clock (0)
 3. checking pulse_width_clock (0)
 4. checking unconstrained_internal_endpoints (0)
-5. checking no_input_delay (99)
-6. checking no_output_delay (8)
+5. checking no_input_delay (98)
+6. checking no_output_delay (10)
 7. checking multiple_clock (0)
 8. checking generated_clocks (0)
 9. checking loops (0)
@@ -88,16 +88,16 @@ Table of Contents
  There are 0 pins that are not constrained for maximum delay due to constant clock.
 
 
-5. checking no_input_delay (99)
+5. checking no_input_delay (98)
 -------------------------------
- There are 99 input ports with no input delay specified. (HIGH)
+ There are 98 input ports with no input delay specified. (HIGH)
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
 
-6. checking no_output_delay (8)
--------------------------------
- There are 8 ports with no output delay specified. (HIGH)
+6. checking no_output_delay (10)
+--------------------------------
+ There are 10 ports with no output delay specified. (HIGH)
 
  There are 0 ports with no output delay but user has a false path constraint
 
@@ -142,7 +142,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      0.749        0.000                      0                 4825        0.132        0.000                      0                 4825        4.500        0.000                       0                  1985  
+      2.396        0.000                      0                  809        0.122        0.000                      0                  809        4.020        0.000                       0                   309  
 
 
 All user specified timing constraints are met.
@@ -165,7 +165,7 @@ ap_clk  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-ap_clk              0.749        0.000                      0                 4825        0.132        0.000                      0                 4825        4.500        0.000                       0                  1985  
+ap_clk              2.396        0.000                      0                  809        0.122        0.000                      0                  809        4.020        0.000                       0                   309  
 
 
 ------------------------------------------------------------------------------------------------
@@ -196,24 +196,24 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  ap_clk
   To Clock:  ap_clk
 
-Setup :            0  Failing Endpoints,  Worst Slack        0.749ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.132ns,  Total Violation        0.000ns
-PW    :            0  Failing Endpoints,  Worst Slack        4.500ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        2.396ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.122ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        4.020ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.749ns  (required time - arrival time)
-  Source:                 bd_0_i/hls_inst/inst/tmp_10_reg_1458_reg[23]/C
-                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/buff0_reg__0/B[17]
+Slack (MET) :             2.396ns  (required time - arrival time)
+  Source:                 bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/tmp_product/CLK
+                            (rising edge-triggered cell DSP48E1 clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/tmp_product__2/A[24]
                             (rising edge-triggered cell DSP48E1 clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (ap_clk rise@10.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        8.514ns  (logic 2.951ns (34.659%)  route 5.563ns (65.341%))
-  Logic Levels:           12  (CARRY4=8 LUT2=2 LUT5=1 LUT6=1)
+  Data Path Delay:        7.158ns  (logic 5.724ns (79.964%)  route 1.434ns (20.036%))
+  Logic Levels:           1  (DSP48E1=1)
   Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
     Source Clock Delay      (SCD):    0.973ns
@@ -228,59 +228,31 @@ Slack (MET) :             0.749ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=1993, unset)         0.973     0.973    bd_0_i/hls_inst/inst/ap_clk
-    SLICE_X50Y31         FDRE                                         r  bd_0_i/hls_inst/inst/tmp_10_reg_1458_reg[23]/C
+                         net (fo=310, unset)          0.973     0.973    bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/ap_clk
+    DSP48_X0Y26          DSP48E1                                      r  bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/tmp_product/CLK
   -------------------------------------------------------------------    -------------------
-    SLICE_X50Y31         FDRE (Prop_fdre_C_Q)         0.518     1.491 f  bd_0_i/hls_inst/inst/tmp_10_reg_1458_reg[23]/Q
-                         net (fo=1, routed)           0.878     2.369    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[30]_i_2_0[23]
-    SLICE_X50Y31         LUT6 (Prop_lut6_I0_O)        0.124     2.493 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[30]_i_7/O
-                         net (fo=1, routed)           0.602     3.096    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[30]_i_7_n_0
-    SLICE_X48Y29         LUT5 (Prop_lut5_I4_O)        0.124     3.220 f  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[30]_i_2/O
-                         net (fo=62, routed)          0.984     4.204    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[30]_i_2_n_0
-    SLICE_X42Y21         LUT2 (Prop_lut2_I1_O)        0.116     4.320 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[4]_i_3/O
-                         net (fo=1, routed)           0.781     5.100    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[4]_i_3_n_0
-    SLICE_X38Y18         CARRY4 (Prop_carry4_CYINIT_CO[3])
-                                                      0.799     5.899 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[4]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     5.899    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[4]_i_2_n_0
-    SLICE_X38Y19         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.016 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[8]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     6.016    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[8]_i_2_n_0
-    SLICE_X38Y20         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.133 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[12]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     6.133    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[12]_i_2_n_0
-    SLICE_X38Y21         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.250 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[16]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     6.250    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[16]_i_2_n_0
-    SLICE_X38Y22         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.367 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[20]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     6.367    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[20]_i_2_n_0
-    SLICE_X38Y23         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.484 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[24]_i_2/CO[3]
-                         net (fo=1, routed)           0.000     6.484    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[24]_i_2_n_0
-    SLICE_X38Y24         CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     6.601 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[28]_i_2/CO[3]
-                         net (fo=1, routed)           0.009     6.610    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[28]_i_2_n_0
-    SLICE_X38Y25         CARRY4 (Prop_carry4_CI_CO[2])
-                                                      0.229     6.839 f  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[31]_i_2/CO[2]
-                         net (fo=1, routed)           0.651     7.490    bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473_reg[31]_i_2_n_1
-    SLICE_X37Y25         LUT2 (Prop_lut2_I1_O)        0.339     7.829 r  bd_0_i/hls_inst/inst/mul_32s_27s_58_2_1_U7/x_reg_1473[31]_i_1/O
-                         net (fo=57, routed)          1.658     9.487    bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/buff0_reg__0_1[31]
-    DSP48_X0Y1           DSP48E1                                      r  bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/buff0_reg__0/B[17]
+    DSP48_X0Y26          DSP48E1 (Prop_dsp48e1_CLK_PCOUT[47])
+                                                      4.206     5.179 r  bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/tmp_product/PCOUT[47]
+                         net (fo=1, routed)           0.002     5.181    bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/tmp_product_n_106
+    DSP48_X0Y27          DSP48E1 (Prop_dsp48e1_PCIN[47]_P[25])
+                                                      1.518     6.699 r  bd_0_i/hls_inst/inst/mul_25s_25s_43_1_1_U22/tmp_product__0/P[25]
+                         net (fo=12, routed)          1.432     8.131    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/P[24]
+    DSP48_X0Y29          DSP48E1                                      r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/tmp_product__2/A[24]
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)    10.000    10.000 r  <hidden>
                                                       0.000    10.000 r  ap_clk
-                         net (fo=1993, unset)         0.924    10.924    bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/ap_clk
-    DSP48_X0Y1           DSP48E1                                      r  bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/buff0_reg__0/CLK
+                         net (fo=310, unset)          0.924    10.924    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/ap_clk
+    DSP48_X0Y29          DSP48E1                                      r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/tmp_product__2/CLK
                          clock pessimism              0.000    10.924    <hidden>
                          clock uncertainty           -0.035    10.889    <hidden>
-    DSP48_X0Y1           DSP48E1 (Setup_dsp48e1_CLK_B[17])
-                                                     -0.653    10.236    bd_0_i/hls_inst/inst/mul_32s_32s_52_2_1_U1/buff0_reg__0
+    DSP48_X0Y29          DSP48E1 (Setup_dsp48e1_CLK_A[24])
+                                                     -0.362    10.527    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/tmp_product__2
   -------------------------------------------------------------------
-                         required time                         10.236    <hidden>
-                         arrival time                          -9.487    <hidden>
+                         required time                         10.527    <hidden>
+                         arrival time                          -8.131    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.749    <hidden>
+                         slack                                  2.396    <hidden>
 
 
 
@@ -288,16 +260,16 @@ Slack (MET) :             0.749ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.132ns  (arrival time - required time)
-  Source:                 bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p2_reg[56]/C
+Slack (MET) :             0.122ns  (arrival time - required time)
+  Source:                 bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter1_reg/C
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p1_reg[56]/D
-                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r/D
+                            (rising edge-triggered cell SRL16E clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (ap_clk rise@0.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        0.273ns  (logic 0.186ns (68.106%)  route 0.087ns (31.894%))
-  Logic Levels:           1  (LUT4=1)
+  Data Path Delay:        0.261ns  (logic 0.141ns (54.048%)  route 0.120ns (45.952%))
+  Logic Levels:           0  
   Clock Path Skew:        0.022ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.432ns
     Source Clock Delay      (SCD):    0.410ns
@@ -307,27 +279,26 @@ Slack (MET) :             0.132ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=1993, unset)         0.410     0.410    bd_0_i/hls_inst/inst/regslice_both_flare_in_U/ap_clk
-    SLICE_X39Y32         FDRE                                         r  bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p2_reg[56]/C
+                         net (fo=310, unset)          0.410     0.410    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_clk
+    SLICE_X15Y64         FDRE                                         r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter1_reg/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X39Y32         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p2_reg[56]/Q
-                         net (fo=1, routed)           0.087     0.638    bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p2[56]
-    SLICE_X38Y32         LUT4 (Prop_lut4_I1_O)        0.045     0.683 r  bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p1[56]_i_1/O
-                         net (fo=1, routed)           0.000     0.683    bd_0_i/hls_inst/inst/regslice_both_flare_in_U/p_0_in[56]
-    SLICE_X38Y32         FDRE                                         r  bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p1_reg[56]/D
+    SLICE_X15Y64         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter1_reg/Q
+                         net (fo=14, routed)          0.120     0.671    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter1
+    SLICE_X14Y63         SRL16E                                       r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r/D
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=1993, unset)         0.432     0.432    bd_0_i/hls_inst/inst/regslice_both_flare_in_U/ap_clk
-    SLICE_X38Y32         FDRE                                         r  bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p1_reg[56]/C
+                         net (fo=310, unset)          0.432     0.432    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_clk
+    SLICE_X14Y63         SRL16E                                       r  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r/CLK
                          clock pessimism              0.000     0.432    <hidden>
-    SLICE_X38Y32         FDRE (Hold_fdre_C_D)         0.120     0.552    bd_0_i/hls_inst/inst/regslice_both_flare_in_U/data_p1_reg[56]
+    SLICE_X14Y63         SRL16E (Hold_srl16e_CLK_D)
+                                                      0.117     0.549    bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r
   -------------------------------------------------------------------
-                         required time                         -0.552    <hidden>
-                         arrival time                           0.683    <hidden>
+                         required time                         -0.549    <hidden>
+                         arrival time                           0.671    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.132    <hidden>
+                         slack                                  0.122    <hidden>
 
 
 
@@ -340,10 +311,10 @@ Waveform(ns):       { 0.000 5.000 }
 Period(ns):         10.000
 Sources:            { ap_clk }
 
-Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location     Pin
-Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X0Y11  bd_0_i/hls_inst/inst/mul_32s_26ns_57_2_1_U4/buff0_reg/CLK
-Low Pulse Width   Slow    FDRE/C       n/a            0.500         5.000       4.500      SLICE_X45Y6  bd_0_i/hls_inst/inst/acc_1_reg_1683_reg[0]/C
-High Pulse Width  Slow    FDRE/C       n/a            0.500         5.000       4.500      SLICE_X45Y6  bd_0_i/hls_inst/inst/acc_1_reg_1683_reg[0]/C
+Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
+Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X0Y29   bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/mul_25s_21ns_46_1_1_U1/tmp_product__2/CLK
+Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X14Y63  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r/CLK
+High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X14Y63  bd_0_i/hls_inst/inst/grp_esperta_Pipeline_MODELS_fu_125/ap_enable_reg_pp0_iter3_reg_srl2___grp_esperta_Pipeline_MODELS_fu_125_ap_loop_exit_ready_pp0_iter2_reg_reg_r/CLK
 
 
 

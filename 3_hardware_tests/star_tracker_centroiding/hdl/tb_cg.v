@@ -1,51 +1,34 @@
-// Shared functional testbench: runs hdl/cg.v or the RTL exported by Vitis HLS
-// (top module "cg", same ports). Random gaps on the input and back-pressure on the output.
+// Functional test, for the HDL version or for the Verilog that Vitis generates (same ports): 2000 stars at full
+// speed, then with random input gaps and output stalls. Prints the average distance between stars.
+// Signals to probe: pix_empty_n, pix_read, cent_full_n, cent_write, cent_din, i, no, err
 `timescale 1ns/1ps
 module tb_cg;
-    parameter NW = 39616;         // words in stream.txt
-    parameter NC = 2004;          // clusters in golden.txt
-    parameter GAP_PCT = 10;       // % of cycles the source holds TVALID low
-    parameter STALL_PCT = 20;     // % of cycles the sink is not ready
-    reg ap_clk = 0, ap_rst_n = 0;
-    reg  [15:0] pix_in_TDATA = 0; reg pix_in_TVALID = 0; wire pix_in_TREADY;
-    wire [31:0] cent_out_TDATA;   wire cent_out_TVALID;  reg cent_out_TREADY = 0;
-
-    cg dut (.ap_clk(ap_clk), .ap_rst_n(ap_rst_n),
-            .pix_in_TDATA(pix_in_TDATA), .pix_in_TVALID(pix_in_TVALID), .pix_in_TREADY(pix_in_TREADY),
-            .cent_out_TDATA(cent_out_TDATA), .cent_out_TVALID(cent_out_TVALID), .cent_out_TREADY(cent_out_TREADY));
-
+    localparam E = 2000;
+    reg ap_clk = 0, ap_rst = 0, ap_start = 0, empty_n = 0, full_n = 0; reg [15:0] dout = 0;
+    reg [15:0] w [0:39887], gold [0:2*E-1]; reg [31:0] sz [0:E-1];
+    wire rd, wr, d, id, r; wire [13:0] y; reg [13:0] y1; reg a_rd, a_wr;
+    cg dut (.ap_clk(ap_clk), .ap_rst(ap_rst), .ap_start(ap_start), .ap_done(d), .ap_idle(id), .ap_ready(r),
+            .pix_dout(dout), .pix_empty_n(empty_n), .pix_read(rd), .cent_din(y), .cent_full_n(full_n), .cent_write(wr));
     always #5 ap_clk = ~ap_clk;
-
-    integer w [0:NW-1]; integer g [0:NC-1];
-    integer f, r, k, sent = 0, got = 0, err = 0, cyc = 0;
-
+    integer i, no, err, cyc, words, ph, pct, total = 0;
     initial begin
-        f = $fopen("stream.txt", "r"); for (k = 0; k < NW; k = k + 1) r = $fscanf(f, "%d", w[k]); $fclose(f);
-        f = $fopen("golden.txt", "r"); for (k = 0; k < NC; k = k + 1) r = $fscanf(f, "%d", g[k]); $fclose(f);
-        $dumpfile("tb_cg.vcd"); $dumpvars(0, tb_cg);
-        repeat (5) @(posedge ap_clk);
-        ap_rst_n <= 1;
-    end
-
-    always @(posedge ap_clk) if (ap_rst_n) begin
-        cyc <= cyc + 1;
-        if (pix_in_TVALID && pix_in_TREADY) sent = sent + 1;
-        if (!pix_in_TVALID || pix_in_TREADY) begin        // hold data until accepted
-            pix_in_TVALID <= (sent < NW) && (($urandom % 100) >= GAP_PCT);
-            pix_in_TDATA  <= (sent < NW) ? w[sent] : 16'd0;
-        end
-        if (cent_out_TVALID && cent_out_TREADY) begin
-            if (cent_out_TDATA !== g[got]) begin
-                if (err < 10) $display("cluster %0d: got %h expected %h", got, cent_out_TDATA, g[got]);
-                err = err + 1;
+        $readmemh("stream.txt", w); $readmemh("sizes.txt", sz); $readmemh("golden.txt", gold);
+        words = sz[E-1][31:16] + sz[E-1][15:0];
+        for (ph = 0; ph < 2; ph = ph + 1) begin
+            pct = ph * 40; i = 0; no = 0; err = 0; cyc = 0; a_rd = 0;
+            @(negedge ap_clk); ap_rst = 1; ap_start = 0; empty_n = 0; repeat (8) @(negedge ap_clk); ap_rst = 0; ap_start = 1;
+            while (no < 2 * E && cyc < 400000) begin
+                if (!empty_n || a_rd) empty_n = (i < words) && ($urandom % 100 >= pct);
+                dout = empty_n ? w[i] : 16'hxxxx; full_n = $urandom % 100 >= pct;
+                #4 a_rd = rd & empty_n; a_wr = wr & full_n; y1 = y;
+                if (a_rd) i = i + 1;
+                if (a_wr) begin if (y1 !== gold[no][13:0]) err = err + 1; no = no + 1; end
+                cyc = cyc + 1; @(negedge ap_clk);
             end
-            got = got + 1;
+            $display("%0s: %0d results, %0d errors, %0d clocks for %0d words", ph ? "gaps and stalls" : "full speed", no, err, cyc, words);
+            if (err != 0 || no != 2 * E) total = total + 1;
         end
-        cent_out_TREADY <= ($urandom % 100) >= STALL_PCT;
-        if (got == NC) begin
-            $display("%s: %0d clusters, %0d errors, %0d cycles", err ? "FAIL" : "PASS", got, err, cyc);
-            $finish;
-        end
-        if (cyc > 10 * NW) begin $display("TIMEOUT: %0d of %0d clusters", got, NC); $finish; end
+        if (total == 0) $display("PASS"); else $display("FAIL");
+        $finish;
     end
 endmodule

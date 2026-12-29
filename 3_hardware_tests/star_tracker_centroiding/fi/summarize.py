@@ -1,90 +1,174 @@
-"""Summarise the fault-injection campaigns of both designs.
-Usage (from this folder):  python summarize.py"""
+"""Tables and plots for the fault-injection campaigns.
+Usage (from this folder): python summarize.py            needs matplotlib
+
+fi_1_outcomes.png  masked / SDC / fatal, and the exposure
+fi_2_recovery.png  does the design recover by itself after a failure
+fi_data.csv        the numbers
+
+masked: no effect.   SDC: silent data corruption, a wrong output with no warning.
+fatal : an output never arrives (hang)."""
 import csv
 import math
+import os
 import re
-from collections import Counter, defaultdict
+import sys
+from collections import Counter
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+root = sys.argv[1] if len(sys.argv) > 1 else "."
+CARD = "HLS"
+KINDS = {"ff": "Flip-flop flips", "dsp": "DSP register flips", "cfg": "LUT configuration flips"}
+COLUMN = {"ff": 0, "cfg": 1, "dsp": 2}                       # position in counts.txt
+FLOW = {"hdl": "#257de0", "hls": "#f47230"}
+GREY, SDC, FATAL = "#d5d5d5", "#b3261e", "#f2a33a"
 
-LABEL = {0: "masked", 1: "SDC", 2: "hang"}
+
+num = lambda x: f"{x:,.1f}" if x < 10 else f"{x:,.0f}"
 
 
 def wilson(k, n, z=1.96):
-    if n == 0:
-        return 0, 0
-    p = k / n
-    c = (p + z * z / (2 * n)) / (1 + z * z / n)
-    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return max(0, c - h), min(1, c + h)
+    p, d = k / n, 1 + z * z / n
+    c, h = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return max(0, (c - h) / d), (c + h) / d
 
 
-def load(d):
-    rows = list(csv.DictReader(open(f"{d}/results.csv")))
-    names = {int(r["ff_id"]): r["instance"] for r in csv.DictReader(open(f"{d}/ff_map.csv"))}
-    nff = int(open(f"{d}/nff.txt").read())
-    return rows, names, nff
+def load(v, k):
+    d = os.path.join(root, v)
+    size = int(open(f"{d}/counts.txt").read().split()[COLUMN[k]])
+    if size == 0:
+        return None                                           # nothing of this kind in this version
+    rows = [{a: int(b) for a, b in r.items()} for r in csv.DictReader(open(f"{d}/results_{k}.csv"))]
+    n = len(rows)
+    seen, want = len({(r["cell"], r["bit"], r["reg"]) for r in rows}), size * (1 - (1 - 1 / size) ** n)
+    if seen < 0.8 * want:
+        sys.exit(f"{v} {k}: only {seen} different targets in {n} runs, about {want:.0f} expected. Random numbers are broken.")
+    names = [r["instance"] for r in csv.DictReader(open(f"{d}/cells_{k}.csv"))]
+    c = Counter(r["outcome"] for r in rows)
+    bad = [r for r in rows if r["outcome"]]
+    group = lambda r: re.sub(r"(_reg)?(\[\d+\])+|(_i_\d+|_INST|_carry).*|_reg$", "", names[r["cell"]]).strip("\\ ")
+    lo, hi = wilson(len(bad), n)
+    return dict(n=n, size=size, masked=c[0], sdc=c[1], fatal=c[2], bad=len(bad), exp=size * len(bad) / n,
+                lo=size * lo, hi=size * hi, stay=sum(r["next_event_bad"] for r in bad),
+                top=Counter(map(group, bad)), hit=Counter(map(group, rows)))
 
 
 res = {}
-for d in ("hdl", "hls"):
+for v in FLOW:
+    for k in KINDS:
+        try:
+            res[v, k] = load(v, k)
+        except FileNotFoundError as e:
+            print(f"{v} {k}: no results yet ({e.filename})")
+if not any(res.values()):
+    sys.exit()
+
+# ---------------------------------------------------------------- tables
+for k, title in KINDS.items():
+    print(f"\n{title}\n{'':5}{'bits':>8}{'runs':>7}{'masked':>9}{'SDC':>8}{'fatal':>8}{'exposure (95 % range)':>27}")
+    for v in FLOW:
+        r = res.get((v, k))
+        if r:
+            print(f"{v.upper():5}{r['size']:8}{r['n']:7}{r['masked'] / r['n']:9.1%}{r['sdc'] / r['n']:8.1%}{r['fatal'] / r['n']:8.1%}"
+                  f"{num(r['exp']):>10} ({num(r['lo'])} to {num(r['hi'])})")
+        elif (v, k) in res:
+            print(f"{v.upper():5}{0:8}   (none in this version)")
+for (v, k), r in res.items():
+    if r:
+        print(f"\n{v.upper()}, {KINDS[k].lower()}: names behind the most failures (failures / flips there)")
+        print("  " + ", ".join(f"{g} {f}/{r['hit'][g]}" for g, f in r["top"].most_common(6)))
+for v in FLOW:
+    fn = os.path.join(root, v, "uncovered.txt")
+    if os.path.exists(fn):
+        print(f"\nNot injected in the {v.upper()} netlist:", ", ".join(l.strip().replace(",", " ") for l in open(fn)) or "nothing")
+
+
+def total(v, kinds):
+    """Exposure of several kinds added together, with its 95 % range."""
+    rs = [res[v, k] for k in kinds if res[v, k]]
+    e = sum(r["exp"] for r in rs)
+    return (e, e - math.sqrt(sum((r["exp"] - r["lo"]) ** 2 for r in rs)), e + math.sqrt(sum((r["hi"] - r["exp"]) ** 2 for r in rs)))
+
+
+if len(res) == 6:
+    better = []
+    print("\nExposure used for the verdict (95 % range)")
+    for title, kinds in (("Stored data (flip-flops + DSP)", ("ff", "dsp")), ("LUT configuration", ("cfg",))):
+        a, b = total("hdl", kinds), total("hls", kinds)
+        better.append("HDL" if a[2] < b[1] else "HLS" if b[2] < a[1] else "tie")
+        print(f"  {title:32}HDL {num(a[0])} ({num(a[1])} to {num(a[2])})   HLS {num(b[0])} ({num(b[1])} to {num(b[2])})   lower: {better[-1]}")
+    other = "HDL" if CARD == "HLS" else "HLS"
+    verdict = "SUPPORTED" if set(better) == {CARD} else "CONTRADICTED" if set(better) == {other} else "MIXED"
+    print(f"Card said {CARD}: {verdict}  (valid only if both versions meet 100 MHz, see PASS_RULE.md)")
+
+with open(os.path.join(root, "fi_data.csv"), "w", newline="") as f:
+    w = csv.writer(f)
+    w.writerow("flow,flips,bits,runs,masked,sdc,fatal,next_event_also_wrong,exposure,exposure_low,exposure_high".split(","))
+    for (v, k), r in res.items():
+        if r:
+            w.writerow([v, k] + [r[a] for a in ("size", "n", "masked", "sdc", "fatal", "stay")] + [round(r[a], 1) for a in ("exp", "lo", "hi")])
+
+try:
+    import matplotlib
+except ImportError:
+    sys.exit("Install matplotlib for the plots")
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({"font.size": 12})
+kinds = [k for k in KINDS if any(res.get((v, k)) for v in FLOW)]
+pos = {(v, k): 2.9 * i + j for i, k in enumerate(kinds) for j, v in enumerate(FLOW)}
+
+
+def frame(title, subtitle, right):
+    bottom = 2.9 * (len(kinds) - 1) + 1.55
+    height = 1.25 + 0.67 * (bottom + 1)
+    fig, ax = plt.subplots(figsize=(10.5, height))
+    fig.subplots_adjust(left=0.08, right=right, top=1 - 1.25 / height, bottom=0.02)
+    fig.text(0.02, 1 - 0.38 / height, title, fontsize=16, fontweight="bold")
+    fig.text(0.02, 1 - 0.70 / height, subtitle, color="#555")
+    ax.set_xlim(0, 100); ax.set_ylim(bottom, -1.0); ax.axis("off")
+    for k in kinds:
+        ax.text(0, pos["hdl", k] - 0.62, KINDS[k], fontweight="bold")
+        for v in FLOW:
+            ax.text(-1.5, pos[v, k], v.upper(), ha="right", va="center")
+            if (v, k) in res and res[v, k] is None:
+                ax.text(0, pos[v, k], "none in this version", va="center", color="#777", style="italic")
+    return fig, ax
+
+
+def save(fig, name):
     try:
-        res[d] = load(d)
-    except FileNotFoundError:
-        print(f"{d}: no results yet")
-if not res:
-    raise SystemExit
+        fig.savefig(os.path.join(root, name), dpi=170)
+        print("Saved", name)
+    except OSError as e:
+        print("Could not save", name, e)
+    plt.close(fig)
 
-print(f"\n{'':6}{'FFs':>6}{'runs':>7}{'masked':>10}{'SDC':>18}{'hang':>18}{'FF x fail':>11}")
-summary = {}
-for d, (rows, names, nff) in res.items():
-    n = len(rows)
-    c = Counter(int(r["outcome"]) for r in rows)
-    fail = (c[1] + c[2]) / n
-    summary[d] = (nff, n, c, fail)
-    cell = lambda k: f"{100 * c[k] / n:5.1f}% [{100 * wilson(c[k], n)[0]:.1f}-{100 * wilson(c[k], n)[1]:.1f}]"
-    print(f"{d.upper():6}{nff:>6}{n:>7}{100 * c[0] / n:>9.1f}%{cell(1):>18}{cell(2):>18}{nff * fail:>11.0f}")
-print("\nSDC/hang: % of injected upsets, 95% Wilson interval in brackets.")
-print("FF x fail: flip-flop count x failure rate = expected failures per upset rate per flip-flop")
-print("(proportional to the design's register error cross-section; compare HDL vs HLS ratio).")
 
-for d, (rows, names, nff) in res.items():
-    grp = defaultdict(lambda: [0, 0])
-    for r in rows:
-        g = re.sub(r"\[\d+\]", "", names.get(int(r["ff_id"]), "?")).strip("\\ ")
-        grp[g][0] += 1
-        grp[g][1] += int(r["outcome"]) > 0
-    worst = sorted(((f / t, t, g) for g, (t, f) in grp.items() if t >= 5), reverse=True)[:5]
-    print(f"\n{d.upper()} most sensitive register groups (failure rate, injections):")
-    for rate, t, g in worst:
-        print(f"  {rate:6.1%}  {t:5d}  {g}")
+print()
+fig, ax = frame("What happens after one bit-flip", "Share of injected flips. Exposure = number of bits × failure rate; lower is better.", 0.60)
+cols = (("masked", 108, "Masked", "#777"), ("sdc", 124, "SDC", SDC), ("fatal", 138, "Fatal", "#b36b00"))
+for q, x, t, c in cols:
+    ax.text(x, -0.62, t, ha="center", color=c, fontweight="bold")
+ax.text(156, -0.62, "Exposure", ha="center", fontweight="bold")
+for key, y in pos.items():
+    r, left = res.get(key), 0
+    if not r:
+        continue
+    for (q, x, _, c), fill in zip(cols, (GREY, SDC, FATAL)):
+        p = 100 * r[q] / r["n"]
+        ax.barh(y, p, left=left, color=fill, height=0.72)
+        ax.text(x, y, f"{p:.1f}%", ha="center", va="center", color=c)
+        left += p
+    ax.text(156, y, num(r["exp"]), ha="center", va="center", fontweight="bold", fontsize=14)
+save(fig, "fi_1_outcomes.png")
 
-fig, (ax, bx) = plt.subplots(1, 2, figsize=(10, 4), gridspec_kw={"width_ratios": [2, 1]})
-ds = list(summary)
-col = {0: "#c8c8c8", 1: "#b3261e", 2: "#f2a33a"}
-for i, d in enumerate(ds):
-    nff, n, c, fail = summary[d]
-    left = 0
-    for k in (1, 2, 0):
-        v = 100 * c[k] / n
-        ax.barh(i, v, left=left, color=col[k], label=LABEL[k] if i == 0 else None)
-        if v >= 4:
-            ax.text(left + v / 2, i, f"{v:.1f}%", ha="center", va="center", fontsize=9)
-        left += v
-ax.set_yticks(range(len(ds)), [d.upper() for d in ds])
-ax.set_xlabel("Outcome of one injected flip-flop upset (%)")
-ax.set_xlim(0, 100)
-ax.legend(frameon=False, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.15))
-vals = [summary[d][0] * summary[d][3] for d in ds]
-bx.bar([d.upper() for d in ds], vals, color=["#257de0", "#f47230"][:len(ds)], width=0.6)
-for i, v in enumerate(vals):
-    bx.text(i, v, f"{v:.0f}", ha="center", va="bottom", fontsize=9)
-bx.set_title("FFs x failure rate", fontsize=10)
-for a in (ax, bx):
-    for s in ("top", "right"):
-        a.spines[s].set_visible(False)
-fig.tight_layout()
-fig.savefig("fi_cg_hdl_vs_hls.png", dpi=200)
-print("\nSaved fi_cg_hdl_vs_hls.png")
+fig, ax = frame("Does the design recover by itself after a failure?", "Share of failures where the next star was also wrong. Lower is better.", 0.90)
+for key, y in pos.items():
+    r = res.get(key)
+    if not r:
+        continue
+    p = 100 * r["stay"] / max(1, r["bad"])
+    ax.barh(y, 100, color="#eeeeee", height=0.72)
+    ax.barh(y, p, color=FLOW[key[0]], height=0.72)
+    ax.text(101.5, y, f"{p:.0f}%", va="center", fontweight="bold", fontsize=14)
+save(fig, "fi_2_recovery.png")

@@ -1,67 +1,65 @@
-// Shared functional testbench for hdl/afe.v or the RTL exported by Vitis HLS (top "afe").
-// Models the three ap_memory ports (1-cycle read latency), random input gaps and
-// random output back-pressure. ap_start is held high (free-running, one event after another).
+// Functional test, for the HDL version or for the Verilog that Vitis generates (same ports).
+// 100 events at full speed, then with random input gaps and output stalls. Prints latency and interval.
+// Signals to probe: ap_start, ap_ready, packet_samples_empty_n/read, zeroed_integrals_full_n/write, eo, err
 `timescale 1ns/1ps
 module tb_afe;
-    parameter NE = 64;             // events
-    parameter GAP_PCT = 10, STALL_PCT = 20;
-    localparam NB = NE * 257, NO = NE * 4;
-    reg ap_clk = 0, ap_rst_n = 0, ap_start = 1;
-    wire ap_done, ap_idle, ap_ready;
-    reg  [255:0] pkt_in_TDATA = 0; reg pkt_in_TVALID = 0; wire pkt_in_TREADY;
-    wire [8:0] peds_address0; wire peds_ce0; reg [255:0] peds_q0 = 0;
-    wire [2:0] bounds_address0; wire bounds_ce0; reg [15:0] bounds_q0 = 0;
-    wire [1:0] zero_thresholds_address0; wire zero_thresholds_ce0; reg [31:0] zero_thresholds_q0 = 0;
-    wire [511:0] integ_out_TDATA; wire integ_out_TVALID; reg integ_out_TREADY = 0;
-
-    afe dut (.ap_clk(ap_clk), .ap_rst_n(ap_rst_n), .ap_start(ap_start), .ap_done(ap_done), .ap_idle(ap_idle), .ap_ready(ap_ready),
-             .pkt_in_TDATA(pkt_in_TDATA), .pkt_in_TVALID(pkt_in_TVALID), .pkt_in_TREADY(pkt_in_TREADY),
-             .peds_address0(peds_address0), .peds_ce0(peds_ce0), .peds_q0(peds_q0),
-             .bounds_address0(bounds_address0), .bounds_ce0(bounds_ce0), .bounds_q0(bounds_q0),
-             .zero_thresholds_address0(zero_thresholds_address0), .zero_thresholds_ce0(zero_thresholds_ce0),
-             .zero_thresholds_q0(zero_thresholds_q0),
-             .integ_out_TDATA(integ_out_TDATA), .integ_out_TVALID(integ_out_TVALID), .integ_out_TREADY(integ_out_TREADY));
-
+    localparam E = 100;
+    reg ap_clk = 0, ap_rst = 0, ap_start = 0;
+    wire ap_ready, ap_done, ap_idle, rd, wr, pce, bce0, bce1, tce;
+    reg [255:0] dout = 0, pq = 0; reg empty_n = 0, full_n = 0;
+    wire [511:0] y; wire [8:0] pa; wire [2:0] ba0, ba1; wire [1:0] ta;
+    reg [15:0] bq0 = 0, bq1 = 0; reg [31:0] tq = 0, hdr = 0;
+    afe dut (.ap_clk(ap_clk), .ap_rst(ap_rst), .ap_start(ap_start), .ap_done(ap_done), .ap_idle(ap_idle), .ap_ready(ap_ready),
+             .packet_samples_dout(dout), .packet_samples_empty_n(empty_n), .packet_samples_read(rd),
+             .bank(hdr[31:24]), .starting_sample_number(hdr[23:16]), .base_addr(hdr[15:0]),
+             .peds_address0(pa), .peds_ce0(pce), .peds_q0(pq),
+             .bounds_address0(ba0), .bounds_ce0(bce0), .bounds_q0(bq0),
+             .bounds_address1(ba1), .bounds_ce1(bce1), .bounds_q1(bq1),
+             .zero_thresholds_address0(ta), .zero_thresholds_ce0(tce), .zero_thresholds_q0(tq),
+             .zeroed_integrals_din(y), .zeroed_integrals_full_n(full_n), .zeroed_integrals_write(wr));
     always #5 ap_clk = ~ap_clk;
-
-    reg [255:0] pk [0:NB-1]; reg [511:0] gold [0:NO-1];
-    reg [255:0] peds [0:511]; reg [15:0] bnds [0:7]; reg [31:0] thrs [0:3];
+    reg [255:0] smp [0:E*256-1], ped [0:511]; reg [511:0] gold [0:E*4-1];
+    reg [31:0] ev [0:E-1], thr [0:3]; reg [15:0] bnd [0:7];
     always @(posedge ap_clk) begin
-        if (peds_ce0) peds_q0 <= peds[peds_address0];
-        if (bounds_ce0) bounds_q0 <= bnds[bounds_address0];
-        if (zero_thresholds_ce0) zero_thresholds_q0 <= thrs[zero_thresholds_address0];
+        if (pce) pq <= ped[pa];
+        if (bce0) bq0 <= bnd[ba0];
+        if (bce1) bq1 <= bnd[ba1];
+        if (tce) tq <= thr[ta];
     end
-
-    integer sent = 0, got = 0, err = 0, cyc = 0, first = -1;
+    integer t0 [0:E-1]; integer ph, pct, s, es, no, err, cyc, lat, tl, iv, total = 0;
+    reg a_rd, a_rdy, a_wr; reg [511:0] y1;
     initial begin
-        $readmemh("packets.txt", pk); $readmemh("golden.txt", gold);
-        $readmemh("peds.txt", peds); $readmemh("bounds.txt", bnds); $readmemh("thr.txt", thrs);
-        $dumpfile("tb_afe.vcd"); $dumpvars(1, tb_afe);
-        repeat (5) @(posedge ap_clk);
-        ap_rst_n <= 1;
-    end
-
-    always @(posedge ap_clk) if (ap_rst_n) begin
-        cyc <= cyc + 1;
-        if (pkt_in_TVALID && pkt_in_TREADY) sent = sent + 1;
-        if (!pkt_in_TVALID || pkt_in_TREADY) begin
-            pkt_in_TVALID <= (sent < NB) && (($urandom % 100) >= GAP_PCT);
-            pkt_in_TDATA  <= (sent < NB) ? pk[sent] : 256'd0;
-        end
-        if (integ_out_TVALID && integ_out_TREADY) begin
-            if (first < 0) first = cyc;
-            if (integ_out_TDATA !== gold[got]) begin
-                if (err < 5) $display("output beat %0d (event %0d, integral %0d) mismatch", got, got / 4, got % 4);
-                err = err + 1;
+        $readmemh("samples.txt", smp); $readmemh("peds.txt", ped); $readmemh("golden.txt", gold);
+        $readmemh("events.txt", ev); $readmemh("bounds.txt", bnd); $readmemh("thr.txt", thr);
+        for (ph = 0; ph < 2; ph = ph + 1) begin
+            pct = ph * 30; @(negedge ap_clk); ap_rst = 1; ap_start = 0; empty_n = 0; full_n = 0;
+            s = 0; es = 0; no = 0; err = 0; cyc = 0; lat = 0; tl = 0; iv = 0;
+            repeat (20) @(negedge ap_clk);
+            ap_rst = 0;
+            while (no < E * 4 && cyc < 200000) begin
+                ap_start = es < E; hdr = es < E ? ev[es] : 32'd0;
+                if (!empty_n || a_rd) empty_n = (s < E * 256) && ($urandom % 100 >= pct);
+                dout = empty_n ? smp[s] : 256'bx; full_n = $urandom % 100 >= pct;
+                #4 a_rd = rd & empty_n; a_rdy = ap_ready & ap_start; a_wr = wr; y1 = y;
+                if (a_rd && s % 256 == 0) t0[s / 256] = cyc;
+                if (a_rd) s = s + 1;
+                if (a_rdy) es = es + 1;
+                if (a_wr && full_n) begin
+                    if (y1 !== gold[no]) err = err + 1;
+                    if (no % 4 == 3) begin
+                        if (cyc - t0[no / 4] > lat) lat = cyc - t0[no / 4];
+                        if (no > 3 && cyc - tl > iv) iv = cyc - tl;
+                        tl = cyc;
+                    end
+                    no = no + 1;
+                end
+                cyc = cyc + 1; @(negedge ap_clk);
             end
-            got = got + 1;
+            $display("%0s: %0s  %0d outputs, %0d errors, first sample to last output %0d cycles, longest interval %0d",
+                     ph ? "random gaps and stalls" : "full speed", (err == 0 && no == E * 4) ? "PASS" : "FAIL", no, err, lat, iv);
+            if (err != 0 || no != E * 4) total = total + 1;
         end
-        integ_out_TREADY <= ($urandom % 100) >= STALL_PCT;
-        if (got == NO) begin
-            $display("%s: %0d events, %0d errors, %0d cycles (%0d per event), first output at cycle %0d",
-                     err ? "FAIL" : "PASS", NE, err, cyc, cyc / NE, first);
-            $finish;
-        end
-        if (cyc > 20 * NB) begin $display("TIMEOUT: %0d of %0d output beats", got, NO); $finish; end
+        $display(total == 0 ? "ALL PASS" : "FAILED");
+        $finish;
     end
 endmodule

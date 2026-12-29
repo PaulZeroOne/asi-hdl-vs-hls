@@ -25,14 +25,19 @@ The card scores 52 published space FPGA blocks, using requirements only. Its ans
 
 For CHIME, a [later paper by the team](https://accedacris.ulpgc.es/server/api/core/bitstreams/63466c3a-7a07-4ba4-957e-7e048514a0c7/content) expects the SVM parameters to stay stable. With that input the card says HDL and the total would be 46 / 52. The headline stays at **45 / 52**, because correcting only a miss after seeing the answer would be cherry-picking.
 
+## Six more blocks
+
+Six blocks with stated requirements were scored later: two cloud-detection networks, two network-routing networks, a ship detector and a video-encryption generator. The card matches 5 of them, which gives **50 / 58** (κ 0.67). The miss is the video-encryption generator (built in HLS, card says HDL). All six were built in HLS, so they test only one side of the card. The headline stays at 45 / 52.
+
 ## Read this before trusting the numbers
 
 - Agreement means the card thinks like space teams do. It does not prove the choice was the best one.
 - Interface complexity is a default value for every block, and several papers were read only as abstracts.
-- The inputs here are coarser than in the hardware tests. That is why the ADAPT front end and ESPERTA score HLS here but HDL there, where the 3 µs deadline and the harsh orbit are included.
+- The inputs here are coarser than in the hardware tests. That is why ESPERTA scores HLS here but HDL there, where a harsh orbit is assumed.
 
 ## Files
 
 - `blocks_52.csv`: every block with its levels, score, card answer and published flow. `assumed_levels` lists the inputs the paper did not state.
+- `blocks_58.csv`: the same with the six later blocks, marked `added`.
 - `papers_52.csv`: the 52 papers reviewed for the tesina (not the same list as the blocks). `Read` says how much of each was read.
 - `plot_literature_check.py`: rebuilds the chart and the table above from the workbook.

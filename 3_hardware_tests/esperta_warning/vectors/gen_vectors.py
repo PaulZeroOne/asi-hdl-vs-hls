@@ -1,38 +1,33 @@
-"""ESPERTA coefficients, stimulus and golden output for the SEP warning block.
+"""Coefficients, test flares and reference warnings for ESPERTA. Run from this folder: python gen_vectors.py
 
-Model (Alberti et al. 2017, ApJ 838:59, doi 10.3847/1538-4357/aa5cb8; repeated in
-Laurenza et al. 2018, ApJ 857:107, doi 10.3847/1538-4357/aab712):
-  eta = b0 + b1*log10(X) + b2*log10(R) + b3*log10(X)*log10(R),  P = 1/(1 + exp(-eta))
-  X = 1-8 A soft X-ray fluence (J/m2), R = ~1 MHz radio fluence (sfu*min)
-The flare longitude selects the band; it is not a term in eta. Warning if P > threshold.
-Mask: bit 0/1/2 = S1 warning (>=10 pfu)  for the east / intermediate / west band,
-      bit 3/4/5 = S2 warning (>=100 pfu) for the same bands (only the west threshold differs).
-Six models x 4 weights = 24, the parameter count in Antunes et al. 2026. That the six are
-3 bands x 2 severities is an inference; their paper does not list them.
-The papers do not state the log base. Base 10 reproduces all 10 east/intermediate events
-(>= M2, with data) of Alberti Table 1; the natural log does not.
+  eta = b0 + b1*log10(X) + b2*log10(R) + b3*log10(X)*log10(R)      P = 1 / (1 + exp(-eta))
+  X: soft X-ray fluence (J/m2), R: about 1 MHz radio fluence (sfu*min). Warning if P > threshold.
+Alberti et al. 2017, doi 10.3847/1538-4357/aa5cb8; Laurenza et al. 2018, doi 10.3847/1538-4357/aab712.
+Six models (3 longitude bands x S1/S2) x 4 weights = 24 parameters, the number in Antunes et al. 2026.
+That the six are bands x severities is our inference. Base 10 is inferred too: it reproduces all 10 east and
+intermediate events of Alberti Table 1, the natural logarithm does not.
+West b0: three publications print 5.02 (negative), but only 3 of the 13 west events then come out as published.
+The printed value is used. --west-b0 -4.02 gives 13 of 13, but that value is not published anywhere we found.
 
-WEST INTERCEPT: printed as -5.02 in both papers, but with that value only 3 of the 13 west
-events match the published hit/miss column; -4.02 matches 13 of 13. Probably a misprint, NOT
-confirmed. Default = as printed. Check Laurenza et al. 2009 (doi 10.1029/2007SW000379), then
-if confirmed run:  python gen_vectors.py --west-b0 -4.02
-"""
+flares.txt: {log10 R, log10 X, longitude}, 3 x fp32.   golden.txt: bits 0-2 S1 east/intermediate/west, 3-5 S2."""
 import argparse
 import math
+import os
 import random
 import struct
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--west-b0", type=float, default=-5.02)
 W0 = ap.parse_args().west_b0
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 EAST, MID, WEST = (-6.07, -1.75, 1.14, 0.56), (-7.44, -2.99, 1.21, 0.69), (W0, -1.74, 0.64, 0.40)
 COEF = [EAST, MID, WEST, EAST, MID, WEST]
 TH = [0.23, 0.28, 0.28, 0.23, 0.28, 0.35]
-BAND = [(-120, -41), (-40, 19), (20, 120)]      # degrees, west positive
-QIN, QC = 20, 24                                 # inputs Q12.20, weights Q8.24, sums Q20.44
+BAND = [(-120, -41), (-40, 19), (20, 120)]        # degrees, west positive
+FX, FC = 18, 21                                    # fraction bits of the inputs and of the weights
 
-# Alberti et al. 2017, Table 1, flares >= M2 with data: longitude, X, R, hit
+# Alberti et al. 2017, Table 1, flares >= M2 with data: longitude, X, R, warned
 EVENTS = [(-79, 6.12e-1, 1.90e6, 1), (23, 5.88e-1, 1.82e7, 1), (59, 1.38e-1, 1.12e4, 0), (64, 4.91e-2, 1.80e7, 1),
           (49, 6.07e-2, 8.78e6, 1), (83, 1.77e-1, 5.71e6, 1), (-74, 4.78e-1, 4.32e6, 1), (36, 3.97e-2, 5.26e5, 0),
           (71, 2.33e-1, 4.38e6, 1), (-15, 6.89e-1, 2.19e7, 1), (62, 2.65e-1, 2.92e6, 1), (89, 1.21e-1, 9.08e6, 1),
@@ -40,13 +35,8 @@ EVENTS = [(-79, 6.12e-1, 1.90e6, 1), (23, 5.88e-1, 1.82e7, 1), (59, 1.38e-1, 1.1
           (70, 1.77e-1, 5.74e5, 1), (-66, 8.11e-2, 6.18e4, 0), (11, 2.95e-1, 7.85e6, 1), (67, 7.38e-2, 1.75e6, 1),
           (-82, 4.64e-1, 6.83e6, 1), (41, 1.13e-1, 7.98e6, 1), (-6, 3.88e-1, 3.49e7, 1)]
 
-
-def f32(x):
-    return struct.unpack("<f", struct.pack("<f", x))[0]
-
-
-def bits(x):
-    return struct.unpack("<I", struct.pack("<f", x))[0]
+bits = lambda x: struct.unpack("<I", struct.pack("<f", x))[0]
+f32 = lambda x: struct.unpack("<f", struct.pack("<f", x))[0]
 
 
 def model(lon, lx, lr):
@@ -67,9 +57,9 @@ beats, gold = [], []
 def add(lon, x, r):
     lon, lx, lr = f32(lon), f32(math.log10(x)), f32(math.log10(r))
     m, margin = model(lon, lx, lr)
-    if margin < 1e-4:                            # keep clear of the decision boundary
+    if margin < 1e-5:                              # rounding could decide these either way
         return None
-    beats.append(f"{0:08x}{bits(lr):08x}{bits(lx):08x}{bits(lon):08x}")
+    beats.append(f"{bits(lr):08x}{bits(lx):08x}{bits(lon):08x}")
     gold.append(f"{m:02x}")
     return m
 
@@ -77,32 +67,31 @@ def add(lon, x, r):
 score = {"east": [0, 0], "intermediate": [0, 0], "west": [0, 0]}
 for lon, x, r, hit in EVENTS:
     m = add(lon, x, r)
-    assert m is not None
     s = score["east" if lon <= -41 else "intermediate" if lon <= 19 else "west"]
     s[0] += int((m & 7) != 0) == hit
     s[1] += 1
-while len(gold) < 3000:                          # synthetic flares; |lon| > 120 gives no warning
+while len(gold) < 3000:                            # synthetic flares; beyond 120 degrees no model applies
     add(random.randint(-130, 130), 10 ** random.uniform(-3, 0.5), 10 ** random.uniform(3, 8))
 open("flares.txt", "w").write("\n".join(beats) + "\n")
 open("golden.txt", "w").write("\n".join(gold) + "\n")
 
+# P > th is the same as b0 - ln(th / (1 - th)) + b1*x + b2*y + b3*x*y > 0, so no exponential is needed
+W = [[round(b * 2 ** FC) for b in row[1:]] for row in COEF]
+C = [round((row[0] - math.log(t / (1 - t))) * 2 ** (FX + FC)) for row, t in zip(COEF, TH)]
 with open("../hls/esperta_coef.h", "w") as f:
-    f.write("// generated by vectors/gen_vectors.py\n")
-    f.write("static const float B[6][4] = {\n" + ",\n".join(
-        "    {" + ", ".join(f"{float(c)!r}f" for c in row) + "}" for row in COEF) + "};\n")
-    f.write("static const float TH[6] = {" + ", ".join(f"{t!r}f" for t in TH) + "};\n")
+    f.write("// written by vectors/gen_vectors.py: b1..b3 with 21 fraction bits, b0 - logit(threshold) with 39\n")
+    f.write("static const ap_int<24> B[6][3] = {" + ", ".join("{" + ", ".join(map(str, r)) + "}" for r in W) + "};\n")
+    f.write("static const ap_int<48> C[6] = {" + ", ".join(f"{c}LL" for c in C) + "};\n")
 with open("../hdl/esperta_coef.vh", "w") as f:
-    f.write("// generated by vectors/gen_vectors.py: b1..b3 Q8.24, b0 - logit(th) Q20.44\n")
-    for k, (b0, b1, b2, b3) in enumerate(COEF):
-        for n, b in ((1, b1), (2, b2), (3, b3)):
-            f.write(f"localparam signed [31:0] B{n}_{k} = {round(b * 2**QC)};\n")
-        c = round((b0 - math.log(TH[k] / (1 - TH[k]))) * 2 ** (QIN + QC))
-        f.write(f"localparam signed [63:0] C_{k} = {'-' if c < 0 else ''}64'sd{abs(c)};\n")
-with open("../hls_fx/esperta_coef_fx.h", "w") as f:
-    f.write("// generated by vectors/gen_vectors.py: same constants as hdl/esperta_coef.vh\n")
-    f.write("static const int B[6][3] = {" + ", ".join(
-        "{" + ", ".join(str(round(b * 2**QC)) for b in row[1:]) + "}" for row in COEF) + "};\n")
-    f.write("static const long long C[6] = {" + ", ".join(
-        f"{round((row[0] - math.log(t / (1 - t))) * 2 ** (QIN + QC))}LL" for row, t in zip(COEF, TH)) + "};\n")
+    f.write("// written by vectors/gen_vectors.py: b1..b3 with 21 fraction bits, b0 - logit(threshold) with 39\n")
+    f.write("function signed [23:0] weight(input [2:0] m, input [1:0] n);\n    case ({m, n})\n")
+    for k, r in enumerate(W):
+        for j, b in enumerate(r):
+            f.write(f"        5'd{4 * k + j}: weight = {'-' if b < 0 else ''}24'sd{abs(b)};\n")
+    f.write("        default: weight = 24'sd0;\n    endcase\nendfunction\n")
+    f.write("function signed [47:0] offset(input [2:0] m);\n    case (m)\n")
+    for k, c in enumerate(C):
+        f.write(f"        3'd{k}: offset = {'-' if c < 0 else ''}48'sd{abs(c)};\n")
+    f.write("        default: offset = 48'sd0;\n    endcase\nendfunction\n")
 print("published events reproduced:", ", ".join(f"{b} {a}/{n}" for b, (a, n) in score.items()))
 print(len(gold), "flares; warnings per model:", [sum(int(g, 16) >> k & 1 for g in gold) for k in range(6)])

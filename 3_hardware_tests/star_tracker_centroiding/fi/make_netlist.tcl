@@ -1,15 +1,17 @@
-# vivado -mode batch -source make_netlist.tcl -tclargs hdl|hls
+# Called by run_fi.bat:  vivado -mode batch -source make_netlist.tcl -tclargs hdl|hls
 set d    [lindex $argv 0]
 set here [file normalize [file dirname [info script]]]
 set root [file dirname $here]
+source $root/part.tcl
 if {$d eq "hdl"} {
     read_verilog $root/hdl/cg.v
 } else {
     set src [glob -nocomplain $root/hls/cg_hls_prj/sol1/syn/verilog/*.v]
-    if {[llength $src] == 0} { puts "ERROR: no HLS RTL in hls/cg_hls_prj/sol1/syn/verilog"; exit 1 }
+    if {[llength $src] == 0} { puts "ERROR: run the HLS step first (hls/cg_hls_prj/sol1/syn/verilog is empty)"; exit 1 }
     read_verilog $src
 }
-synth_design -top cg -part xc7a35tcpg236-1 -mode out_of_context
+read_xdc -mode out_of_context $root/hdl/cg.xdc
+synth_design -top cg -part $part -mode out_of_context
 opt_design
 file mkdir $here/$d
 write_verilog -force -mode funcsim $here/$d/netlist.v

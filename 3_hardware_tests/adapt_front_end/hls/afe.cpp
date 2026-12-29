@@ -11,12 +11,12 @@ void ped_subtract(const uint8_t bank,
 
         vec_uint16_16 svec = packet_samples.read();
 
-        // calculate base address for integral
-        const uint16_t idx = (starting_sample_number + s) % NUM_SAMPLES;
+        // calculate base address for integral        
+        const uint16_t idx = (starting_sample_number + s) % NUM_SAMPLES;        
         vec_uint16_16 pvec = peds[bank * NUM_SAMPLES + idx];
-
+        
         vec_int32_16 rvec;
-
+        
         ped_channel: for (uint8_t c = 0; c < NUM_CHANNELS; ++c) {
             uint16_t s = svec[c];
             uint16_t p = pvec[c];
@@ -78,55 +78,30 @@ void zero_suppress(hls::stream<vec_int32_16> & integrals,
 }
 // ---------------- end of unchanged code
 
-// Wrapper: replaces read_params + read_samples (m_axi) with a stream reader.
-static void read_packet(hls::stream<vec_uint16_16> &pkt_in,
-                        hls::stream<uint8_t> &bank_s, hls::stream<uint8_t> &ssn_s,
-                        hls::stream<int16_t> &base_s,
-                        hls::stream<vec_uint16_16> &packet_samples) {
-    vec_uint16_16 h = pkt_in.read();
-    uint8_t bank = h[0], ssn = h[1], fine = h[2];
-    int16_t base_addr = fine - ssn;                       // as read_params()
-    base_addr = (base_addr < 0) ? base_addr + NUM_SAMPLES : base_addr;
-    bank_s << bank; ssn_s << ssn; base_s << base_addr;
-    read_samples_loop: for (int i = 0; i < NUM_SAMPLES; i++) packet_samples << pkt_in.read();
-}
-
-static void ped_stage(hls::stream<uint8_t> &bank_s, hls::stream<uint8_t> &ssn_s,
-                      hls::stream<vec_uint16_16> &packet_samples, const vec_uint16_16 *peds,
-                      hls::stream<vec_int32_16> &ped_sub_results) {
-    uint8_t bank = bank_s.read(), ssn = ssn_s.read();
-    ped_subtract(bank, ssn, packet_samples, peds, ped_sub_results);
-}
-
-static void int_stage(hls::stream<int16_t> &base_s, hls::stream<vec_int32_16> &ped_sub_results,
-                      const int16_t *bounds, hls::stream<vec_int32_16> &integrals) {
-    integrate(base_s.read(), ped_sub_results, bounds, integrals);
-}
-
-void afe(hls::stream<vec_uint16_16> &pkt_in,
+// Same body as dataflow_alpha() in the original, for one ALPHA. read_samples() only copies the packet
+// from the bus into the packet_samples FIFO, so that FIFO is the input here. The output goes into a FIFO
+// too, as in the original, so there is no extra register or multiplexer at the ports.
+void afe(hls::stream<vec_uint16_16> &packet_samples,
+         const uint8_t bank, const uint8_t starting_sample_number, const int16_t base_addr,
          const vec_uint16_16 peds[2 * NUM_SAMPLES],
          const int16_t bounds[2 * NUM_INTEGRALS],
          const int32_t zero_thresholds[NUM_INTEGRALS],
-         hls::stream<vec_int32_16> &integ_out) {
-#pragma HLS INTERFACE mode=axis port=pkt_in
-#pragma HLS INTERFACE mode=axis port=integ_out
+         hls::stream<vec_int32_16> &zeroed_integrals) {
+#pragma HLS INTERFACE mode=ap_fifo port=packet_samples
+#pragma HLS INTERFACE mode=ap_fifo port=zeroed_integrals
+#pragma HLS INTERFACE mode=ap_none port=bank
+#pragma HLS INTERFACE mode=ap_none port=starting_sample_number
+#pragma HLS INTERFACE mode=ap_none port=base_addr
 #pragma HLS INTERFACE mode=ap_memory port=peds
 #pragma HLS INTERFACE mode=ap_memory port=bounds
 #pragma HLS INTERFACE mode=ap_memory port=zero_thresholds
-
-    hls::stream<uint8_t> bank_s, ssn_s;
-    hls::stream<int16_t> base_s;
-    hls::stream<vec_uint16_16> packet_samples;
+#pragma HLS INTERFACE mode=ap_ctrl_hs port=return
     hls::stream<vec_int32_16> ped_sub_results;
     hls::stream<vec_int32_16> integrals;
-    // same FIFO depths as dataflow_alpha() in the original
-#pragma HLS STREAM variable=packet_samples depth=256
 #pragma HLS STREAM variable=ped_sub_results depth=256
 #pragma HLS STREAM variable=integrals depth=4
 #pragma HLS DATAFLOW
-
-    read_packet(pkt_in, bank_s, ssn_s, base_s, packet_samples);
-    ped_stage(bank_s, ssn_s, packet_samples, peds, ped_sub_results);
-    int_stage(base_s, ped_sub_results, bounds, integrals);
-    zero_suppress(integrals, zero_thresholds, integ_out);
+    ped_subtract(bank, starting_sample_number, packet_samples, peds, ped_sub_results);
+    integrate(base_addr, ped_sub_results, bounds, integrals);
+    zero_suppress(integrals, zero_thresholds, zeroed_integrals);
 }

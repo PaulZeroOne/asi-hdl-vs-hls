@@ -76,9 +76,11 @@ void centroiding(hls::stream<vec_int32_16> & island_output,
 void isl(hls::stream<vec_int32_16> &merged_integrals,
          hls::stream<vec_int32_16> &integ_out,
          hls::stream<Centroid> &cent_out) {
-#pragma HLS INTERFACE mode=axis port=merged_integrals
-#pragma HLS INTERFACE mode=axis port=integ_out
-#pragma HLS INTERFACE mode=axis port=cent_out
+    // In the paper this stage sits between internal FIFOs. Without register_mode=off Vitis adds
+    // register slices at every port, which would then dominate the fault results.
+#pragma HLS INTERFACE mode=axis register_mode=off port=merged_integrals
+#pragma HLS INTERFACE mode=axis register_mode=off port=integ_out
+#pragma HLS INTERFACE mode=axis register_mode=off port=cent_out
 #pragma HLS INTERFACE mode=ap_ctrl_none port=return
     hls::stream<vec_int32_16> island_output;
     hls::stream<int16_t> stream_num_islands;

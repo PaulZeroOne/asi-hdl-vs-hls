@@ -1,11 +1,9 @@
-block,flow,LUT,FF,BRAM,DSP,WNS_ns,max_MHz,injections,injected_FF,wrong_pct,hang_pct,fail_pct,exposure,exposure_low,exposure_high
-FIR filter,HDL,91,377,0,12,3.248,148,10000,377,78.0,0.0,78.0,294.1,291.0,297.2
-FIR filter,HLS,141,353,0,12,5.737,235,10000,353,73.4,0.1,73.5,259.4,256.3,262.4
-Star-tracker centroiding,HDL,347,164,0,0,2.344,131,10000,164,36.5,4.2,40.6,66.6,65.1,68.2
-Star-tracker centroiding,HLS,253,516,0,2,4.091,169,10000,516,17.0,5.6,22.6,116.4,112.2,120.7
-ADAPT front end,HDL,5754,3038,0,0,0.284,103,4730,3038,55.0,0.2,55.2,1676.4,1633.2,1719.3
-ADAPT front end,HLS,3489,3929,33.5,0,1.205,114,,,,,,,,
-ADAPT island detection,HDL,497,684,0,17,-25.498,28,4117,684,53.7,0.5,54.2,370.8,360.4,381.2
-ADAPT island detection,HLS,2278,3762,7.5,18,2.406,132,4575,3761,27.0,0.7,27.7,1040.7,992.7,1090.2
-ESPERTA warning,HDL,,,,,,,2000,178,13.2,0.0,13.2,23.4,20.9,26.2
-ESPERTA warning,HLS,2590,1972,0,24,0.749,108,2000,1972,2.5,0.0,2.5,48.3,36.6,63.6
+block,version,LUT,FF,BRAM,DSP,slack_ns,meets_100MHz,stored,stored_low,stored_high,config,config_low,config_high,card,lower_stored,lower_config,verdict
+ADAPT island detection,HDL,634,854,0,0,4.109,yes,56.7,51.1,62.9,1028.9,901.1,1174.0,HLS,HDL,HDL,contradicted
+ADAPT island detection,HLS,946,1572,7.5,18,2.986,yes,83.0,73.8,93.3,3719.1,3466.1,3987.5,HLS,HDL,HDL,contradicted
+ADAPT front end,HDL,2842,2248,0,0,3.503,yes,1426.1,1395.9,1455.9,16652.1,15929.1,17394.4,HLS,HDL,HLS,mixed
+ADAPT front end,HLS,2833,2498,29.5,0,2.082,yes,2086.8,1801.3,2422.3,11319.2,10757.6,11900.9,HLS,HDL,HLS,mixed
+ESPERTA storm warning,HDL,276,168,0,2,0.754,yes,5.7,4.9,6.7,300.6,250.5,360.4,HDL,tie,HLS,mixed
+ESPERTA storm warning,HLS,399,296,0,8,2.396,yes,7.1,5.9,9.1,96.8,71.9,130.2,HDL,tie,HLS,mixed
+Star-tracker centroiding,HDL,293,404,0,3,3.88,yes,84.3,81.1,87.6,893.9,847.1,943.0,HLS,HDL,HDL,contradicted
+Star-tracker centroiding,HLS,1057,1695,0,2,3.921,yes,131.6,123.6,140.1,1279.4,1209.0,1353.3,HLS,HDL,HDL,contradicted

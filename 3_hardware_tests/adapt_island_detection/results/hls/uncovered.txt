@@ -1,0 +1,5 @@
+DSP48E1,18
+RAMB18E1,1
+RAMB36E1,7
+SRL16E,2
+dsp_register_bits_at_most,2386

@@ -12,6 +12,7 @@ xsim.dir/
 **/fi/hls/
 **/fi/hls_fx/
 **/fi/*.png
+**/fi/fi_data.csv
 # CloudSatNet: downloaded model and the weights generated from it
 **/model/
 **/cloudtail_rom.vh

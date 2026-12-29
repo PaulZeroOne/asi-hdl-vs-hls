@@ -1,12 +1,12 @@
-# vitis-run --mode hls --tcl run_hls.tcl   (or: vitis_hls -f run_hls.tcl), from this folder
+# From this folder:  vitis-run --mode hls --tcl run_hls.tcl
+source ../part.tcl
 open_project -reset esperta_hls_prj
 set_top esperta
 add_files esperta.cpp
 add_files -tb esperta_tb.cpp
-add_files -tb ../vectors/flares.txt
-add_files -tb ../vectors/golden.txt
+foreach f {flares.txt golden.txt} { add_files -tb ../vectors/$f }
 open_solution -reset sol1 -flow_target vivado
-set_part xc7a35tcpg236-1
+set_part $part
 create_clock -period 10 -name default
 config_rtl -reset all
 csim_design

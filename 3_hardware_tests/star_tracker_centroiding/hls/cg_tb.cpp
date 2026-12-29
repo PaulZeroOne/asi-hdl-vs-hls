@@ -1,23 +1,20 @@
+// Checks all 2000 stars against the reference. Used by C simulation and by co-simulation.
 #include <cstdio>
 #include "cg.h"
 
 int main() {
-    FILE *fs = fopen("stream.txt", "r"), *fg = fopen("golden.txt", "r");
-    if (!fs || !fg) { printf("missing stream.txt / golden.txt\n"); return 2; }
-    hls::stream<word_t> in; hls::stream<out_t> out;
-    unsigned w, g; int k = 0, err = 0;
-    while (fscanf(fs, "%u", &w) == 1) {           // header + pixels of one cluster
-        unsigned n = w & 7, x, y, p;
-        in.write(n);
-        if (fscanf(fs, "%u", &x) != 1 || fscanf(fs, "%u", &y) != 1) break;
-        in.write(x); in.write(y);
-        for (unsigned i = 0; i < n * n; i++) { if (fscanf(fs, "%u", &p) != 1) break; in.write(p); }
+    FILE *fs = fopen("stream.txt", "r"), *fn = fopen("sizes.txt", "r"), *fg = fopen("golden.txt", "r");
+    if (!fs || !fn || !fg) { printf("FAIL: test files not found\n"); return 1; }
+    hls::stream<ap_uint<16> > in;
+    hls::stream<ap_uint<14> > out;
+    unsigned first, words, w, want;
+    int n = 0, err = 0;
+    while (fscanf(fn, "%4x%4x", &first, &words) == 2) {
+        for (unsigned i = 0; i < words; i++) { if (fscanf(fs, "%x", &w) != 1) err++; in.write(w); }
         cg(in, out);
-        unsigned got = out.read().to_uint();
-        if (fscanf(fg, "%u", &g) != 1) break;
-        if (got != g && err++ < 10) printf("cluster %d: got %08x expected %08x\n", k, got, g);
-        k++;
+        for (int a = 0; a < 2; a++) if (fscanf(fg, "%x", &want) != 1 || out.read() != want) err++;
+        n++;
     }
-    printf("%s: %d clusters, %d errors\n", err ? "FAIL" : "PASS", k, err);
-    return err ? 1 : 0;
+    printf("%s: %d stars, %d errors\n", err || n != 2000 ? "FAIL" : "PASS", n, err);
+    return err || n != 2000;
 }

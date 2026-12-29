@@ -1,8 +1,8 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (win64) Build 6511674 Tue Jun 16 11:02:23 MDT 2026
-| Date         : Tue Dec 22 05:33:47 2026
-| Host         : (removed) running 64-bit major release  (build 9200)
+| Date         : Wed Dec 23 22:01:57 2026
+| Host         : G15_Paul running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file ./report/isl_timing_routed.rpt
 | Design       : bd_0_wrapper
 | Device       : 7a35t-cpg236
@@ -142,7 +142,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      2.406        0.000                      0                 8534        0.082        0.000                      0                 8534        4.020        0.000                       0                  3797  
+      2.986        0.000                      0                 4351        0.100        0.000                      0                 4351        4.020        0.000                       0                  1607  
 
 
 All user specified timing constraints are met.
@@ -165,7 +165,7 @@ ap_clk  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-ap_clk              2.406        0.000                      0                 8534        0.082        0.000                      0                 8534        4.020        0.000                       0                  3797  
+ap_clk              2.986        0.000                      0                 4351        0.100        0.000                      0                 4351        4.020        0.000                       0                  1607  
 
 
 ------------------------------------------------------------------------------------------------
@@ -196,24 +196,24 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  ap_clk
   To Clock:  ap_clk
 
-Setup :            0  Failing Endpoints,  Worst Slack        2.406ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.082ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        2.986ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.100ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        4.020ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             2.406ns  (required time - arrival time)
-  Source:                 bd_0_i/hls_inst/inst/centroiding_U0/ap_CS_fsm_reg[2]/C
+Slack (MET) :             2.986ns  (required time - arrival time)
+  Source:                 bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/a_3_reg_881_pp0_iter2_reg_reg[2]/C
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/data_p2_reg[356]/D
-                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/mul_ln57_11_reg_1097_reg/B[6]
+                            (rising edge-triggered cell DSP48E1 clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (ap_clk rise@10.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        7.429ns  (logic 0.718ns (9.665%)  route 6.711ns (90.335%))
-  Logic Levels:           1  (LUT4=1)
+  Data Path Delay:        3.394ns  (logic 0.456ns (13.435%)  route 2.938ns (86.565%))
+  Logic Levels:           0  
   Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
     Source Clock Delay      (SCD):    0.973ns
@@ -228,28 +228,27 @@ Slack (MET) :             2.406ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=3797, unset)         0.973     0.973    bd_0_i/hls_inst/inst/centroiding_U0/ap_clk
-    SLICE_X41Y21         FDRE                                         r  bd_0_i/hls_inst/inst/centroiding_U0/ap_CS_fsm_reg[2]/C
+                         net (fo=1607, unset)         0.973     0.973    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/ap_clk
+    SLICE_X41Y28         FDRE                                         r  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/a_3_reg_881_pp0_iter2_reg_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X41Y21         FDRE (Prop_fdre_C_Q)         0.419     1.392 r  bd_0_i/hls_inst/inst/centroiding_U0/ap_CS_fsm_reg[2]/Q
-                         net (fo=848, routed)         6.187     7.579    bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/Q[1]
-    SLICE_X47Y1          LUT4 (Prop_lut4_I2_O)        0.299     7.878 r  bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/data_p2[356]_i_1/O
-                         net (fo=2, routed)           0.524     8.402    bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/integ_out_TDATA_int_regslice[356]
-    SLICE_X45Y1          FDRE                                         r  bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/data_p2_reg[356]/D
+    SLICE_X41Y28         FDRE (Prop_fdre_C_Q)         0.456     1.429 r  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/a_3_reg_881_pp0_iter2_reg_reg[2]/Q
+                         net (fo=27, routed)          2.938     4.367    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/grp_fu_845_p1[6]
+    DSP48_X1Y2           DSP48E1                                      r  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/mul_ln57_11_reg_1097_reg/B[6]
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)    10.000    10.000 r  <hidden>
                                                       0.000    10.000 r  ap_clk
-                         net (fo=3797, unset)         0.924    10.924    bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/ap_clk
-    SLICE_X45Y1          FDRE                                         r  bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/data_p2_reg[356]/C
+                         net (fo=1607, unset)         0.924    10.924    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/ap_clk
+    DSP48_X1Y2           DSP48E1                                      r  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/mul_ln57_11_reg_1097_reg/CLK
                          clock pessimism              0.000    10.924    <hidden>
                          clock uncertainty           -0.035    10.889    <hidden>
-    SLICE_X45Y1          FDRE (Setup_fdre_C_D)       -0.081    10.808    bd_0_i/hls_inst/inst/centroiding_U0/regslice_both_integ_out_U/data_p2_reg[356]
+    DSP48_X1Y2           DSP48E1 (Setup_dsp48e1_CLK_B[6])
+                                                     -3.536     7.353    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/mul_ln57_11_reg_1097_reg
   -------------------------------------------------------------------
-                         required time                         10.808    <hidden>
-                         arrival time                          -8.402    <hidden>
+                         required time                          7.353    <hidden>
+                         arrival time                          -4.367    <hidden>
   -------------------------------------------------------------------
-                         slack                                  2.406    <hidden>
+                         slack                                  2.986    <hidden>
 
 
 
@@ -257,15 +256,15 @@ Slack (MET) :             2.406ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.082ns  (arrival time - required time)
-  Source:                 bd_0_i/hls_inst/inst/island_detection_U0/regslice_both_merged_integrals_U/data_p1_reg[128]/C
+Slack (MET) :             0.100ns  (arrival time - required time)
+  Source:                 bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_reg[0]/C
                             (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/mem_reg_1/DIBDI[24]
-                            (rising edge-triggered cell RAMB36E1 clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_pp0_iter1_reg_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by ap_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             ap_clk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (ap_clk rise@0.000ns - ap_clk rise@0.000ns)
-  Data Path Delay:        0.259ns  (logic 0.141ns (54.458%)  route 0.118ns (45.542%))
+  Data Path Delay:        0.197ns  (logic 0.141ns (71.611%)  route 0.056ns (28.389%))
   Logic Levels:           0  
   Clock Path Skew:        0.022ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    0.432ns
@@ -276,26 +275,25 @@ Slack (MET) :             0.082ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=3797, unset)         0.410     0.410    bd_0_i/hls_inst/inst/island_detection_U0/regslice_both_merged_integrals_U/ap_clk
-    SLICE_X49Y26         FDRE                                         r  bd_0_i/hls_inst/inst/island_detection_U0/regslice_both_merged_integrals_U/data_p1_reg[128]/C
+                         net (fo=1607, unset)         0.410     0.410    bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/ap_clk
+    SLICE_X49Y56         FDRE                                         r  bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_reg[0]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X49Y26         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  bd_0_i/hls_inst/inst/island_detection_U0/regslice_both_merged_integrals_U/data_p1_reg[128]/Q
-                         net (fo=2, routed)           0.118     0.669    bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/din[128]
-    RAMB36_X1Y5          RAMB36E1                                     r  bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/mem_reg_1/DIBDI[24]
+    SLICE_X49Y56         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_reg[0]/Q
+                         net (fo=1, routed)           0.056     0.607    bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042[0]
+    SLICE_X49Y56         FDRE                                         r  bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_pp0_iter1_reg_reg[0]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock ap_clk rise edge)     0.000     0.000 r  <hidden>
                                                       0.000     0.000 r  ap_clk
-                         net (fo=3797, unset)         0.432     0.432    bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/ap_clk
-    RAMB36_X1Y5          RAMB36E1                                     r  bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/mem_reg_1/CLKBWRCLK
+                         net (fo=1607, unset)         0.432     0.432    bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/ap_clk
+    SLICE_X49Y56         FDRE                                         r  bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_pp0_iter1_reg_reg[0]/C
                          clock pessimism              0.000     0.432    <hidden>
-    RAMB36_X1Y5          RAMB36E1 (Hold_ramb36e1_CLKBWRCLK_DIBDI[24])
-                                                      0.155     0.587    bd_0_i/hls_inst/inst/island_output_U/U_isl_fifo_w512_d20_A_ram/mem_reg_1
+    SLICE_X49Y56         FDRE (Hold_fdre_C_D)         0.075     0.507    bd_0_i/hls_inst/inst/island_detection_U0/grp_island_detection_Pipeline_island_alphas_fu_67/in_island_28_reg_1042_pp0_iter1_reg_reg[0]
   -------------------------------------------------------------------
-                         required time                         -0.587    <hidden>
-                         arrival time                           0.669    <hidden>
+                         required time                         -0.507    <hidden>
+                         arrival time                           0.607    <hidden>
   -------------------------------------------------------------------
-                         slack                                  0.082    <hidden>
+                         slack                                  0.100    <hidden>
 
 
 
@@ -309,9 +307,9 @@ Period(ns):         10.000
 Sources:            { ap_clk }
 
 Check Type        Corner  Lib Pin      Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
-Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X1Y5    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_98/mul_ln57_11_reg_1099_reg/CLK
-Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X46Y15  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_98/ap_enable_reg_pp0_iter4_reg_srl3___centroiding_U0_grp_centroiding_Pipeline_centroiding_alphas_fu_98_ap_loop_exit_ready_pp0_iter3_reg_reg_r/CLK
-High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X46Y15  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_98/ap_enable_reg_pp0_iter4_reg_srl3___centroiding_U0_grp_centroiding_Pipeline_centroiding_alphas_fu_98_ap_loop_exit_ready_pp0_iter3_reg_reg_r/CLK
+Min Period        n/a     DSP48E1/CLK  n/a            3.884         10.000      6.116      DSP48_X1Y2    bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/mul_ln57_11_reg_1097_reg/CLK
+Low Pulse Width   Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X38Y38  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/ap_enable_reg_pp0_iter4_reg_srl3___centroiding_U0_grp_centroiding_Pipeline_centroiding_alphas_fu_96_ap_loop_exit_ready_pp0_iter3_reg_reg_r/CLK
+High Pulse Width  Slow    SRL16E/CLK   n/a            0.980         5.000       4.020      SLICE_X38Y38  bd_0_i/hls_inst/inst/centroiding_U0/grp_centroiding_Pipeline_centroiding_alphas_fu_96/ap_enable_reg_pp0_iter4_reg_srl3___centroiding_U0_grp_centroiding_Pipeline_centroiding_alphas_fu_96_ap_loop_exit_ready_pp0_iter3_reg_reg_r/CLK
 
 
 
